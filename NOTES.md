@@ -11,9 +11,11 @@ Assumptions, decisions, and suggestions not built. See `docs/brief.md`.
 - `validateVocabulary` reports pattern issues only for assigned patterns. Unassigned library patterns are checked by the editor in phase 5.
 - Built-in patterns and presets are deep-frozen so they stay read-only at runtime.
 
-## Open for phase 2
+## Decisions (phase 2)
 
-- Brief 5.3 presets contain duplicate assignments (Armband only: `start`/`slight-left` both `soft-double-arm`, `continue`/`slight-right` both `tick-soft`; Insoles only: `continue`/`slight-left` both `tick-L`). Once `similarity` exists, these will warn. Per brief: adjust the presets, not the heuristic, so every preset is warning-free.
+- Adjusted two built-in presets per brief 5.3 so every preset has zero similarity warnings above 0.8:
+  - `armband-only`: assigned `echo-L` and `echo-R` to `slight-left` and `slight-right` to avoid duplicating `soft-double-arm` and `tick-soft`.
+  - `insoles-only`: assigned `tick-soft` to `continue` to avoid duplicating `tick-L`.
 
 ## Dependencies (one line each)
 

@@ -1,0 +1,38 @@
+import { DEFAULT_VOCABULARY } from './data/vocabularies';
+import type { CueId, Pattern, Point, Vocabulary } from './types';
+
+/** Heading change thresholds in degrees (brief section 6). */
+export const TURN_DEGREES = { slight: 20, turn: 50, uTurn: 135 } as const;
+
+/**
+ * Signed heading change at `at`, in degrees from -180 to 180.
+ * Positive means clockwise on screen, which is a right turn because SVG y grows downward.
+ */
+export function headingChange(prev: Point, at: Point, next: Point): number {
+  const ax = at.x - prev.x;
+  const ay = at.y - prev.y;
+  const bx = next.x - at.x;
+  const by = next.y - at.y;
+  const deg = (Math.atan2(ax * by - ay * bx, ax * bx + ay * by) * 180) / Math.PI;
+  // Round off float noise so a hand-built 20 degree bend lands on 20, not 19.9999999.
+  return Math.round(deg * 1e6) / 1e6;
+}
+
+export function classifyTurn(prev: Point, at: Point, next: Point): CueId {
+  const signed = headingChange(prev, at, next);
+  const abs = Math.abs(signed);
+  if (abs < TURN_DEGREES.slight) return 'continue';
+  if (abs >= TURN_DEGREES.uTurn) return 'u-turn';
+  const right = signed > 0;
+  if (abs < TURN_DEGREES.turn) return right ? 'slight-right' : 'slight-left';
+  return right ? 'turn-right' : 'turn-left';
+}
+
+/** Pattern for a cue. A broken assignment falls back to the default so playback never stops. */
+export function resolveCue(vocab: Vocabulary, cue: CueId): Pattern {
+  const assigned = vocab.patterns[vocab.assignments[cue]];
+  if (assigned) return assigned;
+  const fallback = DEFAULT_VOCABULARY.patterns[DEFAULT_VOCABULARY.assignments[cue]];
+  if (!fallback) throw new Error(`Default vocabulary is missing cue ${cue}`);
+  return fallback;
+}

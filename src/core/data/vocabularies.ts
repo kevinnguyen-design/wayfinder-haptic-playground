@@ -30,8 +30,8 @@ export const PRESETS: readonly Vocabulary[] = Object.freeze([
   preset('armband-only', 'Armband only (quiet)', {
     start: 'soft-double-arm',
     continue: 'tick-soft',
-    'slight-left': 'soft-double-arm',
-    'slight-right': 'tick-soft',
+    'slight-left': 'echo-L',
+    'slight-right': 'echo-R',
     'turn-left': 'short-long-arm',
     'turn-right': 'long-short-arm',
     'u-turn': 'rising-three',
@@ -40,7 +40,7 @@ export const PRESETS: readonly Vocabulary[] = Object.freeze([
   }),
   preset('insoles-only', 'Insoles only (function first)', {
     start: 'long-R',
-    continue: 'tick-L',
+    continue: 'tick-soft',
     'slight-left': 'tick-L',
     'slight-right': 'tick-R',
     'turn-left': 'double-L',

@@ -60,3 +60,9 @@ export interface Issue {
   severity: 'error' | 'warning';
   message: string;
 }
+
+/** SVG user units. y grows downward, as on screen. */
+export interface Point {
+  x: number;
+  y: number;
+}

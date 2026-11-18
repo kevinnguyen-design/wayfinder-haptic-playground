@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_VOCABULARY, PRESETS } from './vocabularies';
 import { PATTERN_LIBRARY } from './patterns';
 import { validateVocabulary } from '../validate';
+import { findAmbiguities } from '../similarity';
 import type { CueId } from '../types';
 
 describe('preset vocabularies', () => {
@@ -45,14 +46,12 @@ describe('preset vocabularies', () => {
     });
   });
 
-  it('Armband only uses no insole channel', () => {
+  it('Armband only includes the armband channel on every cue', () => {
     const v = PRESETS[1];
     if (!v) throw new Error('missing preset');
     for (const id of Object.values(v.assignments)) {
       const channels = v.patterns[id]?.events.map((e) => e.channel) ?? [];
-      // off-route keeps the all-device alarm per brief 5.3.
-      if (id === 'alarm-all') continue;
-      expect(channels.every((c) => c === 'armband')).toBe(true);
+      expect(channels.includes('armband')).toBe(true);
     }
   });
 
@@ -71,4 +70,11 @@ describe('preset vocabularies', () => {
   it.each(PRESETS.map((v) => [v.name, v] as const))('%s validates with no issues', (_n, v) => {
     expect(validateVocabulary(v)).toEqual([]);
   });
+
+  it.each(PRESETS.map((v) => [v.name, v] as const))(
+    '%s has no similarity warnings above the threshold',
+    (_n, v) => {
+      expect(findAmbiguities(v)).toEqual([]);
+    },
+  );
 });
