@@ -1,1 +1,88 @@
 @import 'tailwindcss';
+
+:root {
+  color-scheme: light dark;
+
+  --bg: #f6f5f0;
+  --surface: #ffffff;
+  --surface-raised: #eceae2;
+  --ink: #121211;
+  --ink-muted: #55544e;
+  --rule: #cfcdc4;
+  --grid-line: #e5e3da;
+  --signal: #ff5a1f;
+  --signal-text: #bd3605;
+  --signal-fill: rgba(255, 90, 31, 0.14);
+  --signal-ink: #111111;
+  --secondary: #394856;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #10100f;
+    --surface: #181816;
+    --surface-raised: #22221f;
+    --ink: #f3f2ed;
+    --ink-muted: #a6a49c;
+    --rule: #34342f;
+    --grid-line: #242420;
+    --signal: #ff5a1f;
+    --signal-text: #ff7e4f;
+    --signal-fill: rgba(255, 90, 31, 0.22);
+    --signal-ink: #111111;
+    --secondary: #8ea3b8;
+  }
+}
+
+html,
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-mono-readout {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+:where(a:any-link, button):focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+@keyframes haptic-ring {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+.haptic-pulse-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .haptic-pulse-ring[data-active='true'] {
+    animation: haptic-ring 520ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .haptic-pulse-ring[data-active='true'] {
+    opacity: 0.9;
+    stroke-width: 3;
+  }
+}

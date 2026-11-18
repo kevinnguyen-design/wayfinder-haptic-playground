@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { classifyTurn, headingChange, resolveCue } from './cues';
+import {
+  classifyTurn,
+  CUE_LABELS,
+  formatCueCaption,
+  formatPatternReadout,
+  headingChange,
+  resolveCue,
+} from './cues';
 import { DEFAULT_VOCABULARY } from './data/vocabularies';
 import { PATTERNS } from './data/patterns';
 import type { Point, Vocabulary } from './types';
@@ -61,5 +68,29 @@ describe('resolveCue', () => {
       assignments: { ...DEFAULT_VOCABULARY.assignments, arrive: 'ghost' },
     };
     expect(resolveCue(broken, 'arrive')).toBe(PATTERNS['rising-three']);
+  });
+});
+
+describe('caption helpers', () => {
+  const pat = (id: string) => {
+    const p = PATTERNS[id];
+    if (!p) throw new Error(`missing ${id}`);
+    return p;
+  };
+
+  it('maps every cue id to a plain label', () => {
+    expect(CUE_LABELS['turn-left']).toBe('Left turn');
+    expect(CUE_LABELS['off-route']).toBe('Off route');
+  });
+
+  it('formats caption naming cue and pattern description', () => {
+    expect(formatCueCaption('turn-left', pat('double-L'))).toBe(
+      'Left turn: two firm pulses on the left foot.',
+    );
+  });
+
+  it('formats instrument pattern readout', () => {
+    expect(formatPatternReadout(pat('double-L'))).toBe('0270 ms · 2 pulses · L-INSOLE');
+    expect(formatPatternReadout(pat('tick-soft'))).toBe('0040 ms · 1 pulse · ARMBAND');
   });
 });

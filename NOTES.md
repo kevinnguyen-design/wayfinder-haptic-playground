@@ -17,6 +17,12 @@ Assumptions, decisions, and suggestions not built. See `docs/brief.md`.
   - `armband-only`: assigned `echo-L` and `echo-R` to `slight-left` and `slight-right` to avoid duplicating `soft-double-arm` and `tick-soft`.
   - `insoles-only`: assigned `tick-soft` to `continue` to avoid duplicating `tick-L`.
 
+## Decisions (phase 3)
+
+- Signal colour: `#ff5a1f` with `#111111` ink for primary fills and WCAG AA `--signal-text` variants (`#bd3605` light, `#ff7e4f` dark) for small readout text.
+- Hero headline (`"Directions you feel, not see."`) and subtitle taken from brief 3.1/10 placeholder inputs (`[YOUR COLOUR]`, `[YOUR HEADLINE]`, `[YOUR SUBTITLE]`); editable in `src/index.css` and `src/config.ts`.
+- Zero new runtime or dev dependencies added in phase 3.
+
 ## Dependencies (one line each)
 
 - react, react-dom: UI (brief 11).

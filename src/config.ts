@@ -8,5 +8,7 @@ export const LINKS = {
 export const COPY = {
   title: 'Wayfinder',
   promise: 'Directions you feel, not see.',
+  subtitle:
+    'A senior thesis concept for screen-free pedestrian navigation, split across two insoles and an armband.',
   author: 'Kevin',
 } as const;

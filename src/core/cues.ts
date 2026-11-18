@@ -1,5 +1,43 @@
+import { CHANNELS } from './channels';
 import { DEFAULT_VOCABULARY } from './data/vocabularies';
-import type { CueId, Pattern, Point, Vocabulary } from './types';
+import type { ChannelId, CueId, Pattern, Point, Vocabulary } from './types';
+
+export const CUE_LABELS: Readonly<Record<CueId, string>> = {
+  start: 'Start',
+  continue: 'Continue',
+  'slight-left': 'Slight left',
+  'slight-right': 'Slight right',
+  'turn-left': 'Left turn',
+  'turn-right': 'Right turn',
+  'u-turn': 'U-turn',
+  'off-route': 'Off route',
+  arrive: 'Arrive',
+};
+
+const CHANNEL_TAGS: Readonly<Record<ChannelId, string>> = {
+  'insole-l': 'L-INSOLE',
+  'insole-r': 'R-INSOLE',
+  armband: 'ARMBAND',
+};
+
+export function formatCueCaption(cue: CueId, pattern: Pattern): string {
+  return `${CUE_LABELS[cue]}: ${pattern.description}.`;
+}
+
+export function formatPatternReadout(pattern: Pattern): string {
+  const totalMs =
+    pattern.events.length === 0
+      ? 0
+      : Math.max(...pattern.events.map((e) => e.startMs + e.durationMs));
+  const count = pattern.events.length;
+  const used = new Set(pattern.events.map((e) => e.channel));
+  const tags = CHANNELS.filter((c) => used.has(c.id))
+    .map((c) => CHANNEL_TAGS[c.id])
+    .join(' + ');
+  const ms = `${String(Math.round(totalMs)).padStart(4, '0')} ms`;
+  const pulses = `${count} ${count === 1 ? 'pulse' : 'pulses'}`;
+  return tags ? `${ms} · ${pulses} · ${tags}` : `${ms} · ${pulses}`;
+}
 
 /** Heading change thresholds in degrees (brief section 6). */
 export const TURN_DEGREES = { slight: 20, turn: 50, uTurn: 135 } as const;
