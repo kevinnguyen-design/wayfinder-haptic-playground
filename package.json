@@ -12,6 +12,7 @@
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "gate": "node scripts/gate.mjs",
     "format": "prettier --write ."
   },
   "dependencies": {
