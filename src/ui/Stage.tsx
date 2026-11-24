@@ -31,7 +31,7 @@ function padCoord(n: number): string {
 
 export function Stage({ walker, headingDeg, cueCount, hasActivePulse }: StageProps) {
   return (
-    <div className="border border-[var(--rule)] bg-[var(--surface)]">
+    <div data-testid="stage" className="border border-[var(--rule)] bg-[var(--surface)]">
       <div className="flex items-center justify-between border-b border-[var(--rule)] px-3 py-2 text-xs text-[var(--ink-muted)] font-mono-readout">
         <span>STAGE // 360×480</span>
         <span>

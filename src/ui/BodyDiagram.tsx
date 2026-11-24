@@ -17,7 +17,10 @@ const NODE_COORDS: Record<
 
 export function BodyDiagram({ channels }: BodyDiagramProps) {
   return (
-    <div className="border border-[var(--rule)] bg-[var(--surface)] flex flex-col justify-between">
+    <div
+      data-testid="body-diagram"
+      className="border border-[var(--rule)] bg-[var(--surface)] flex flex-col justify-between"
+    >
       <div className="flex items-center justify-between border-b border-[var(--rule)] px-3 py-2 text-xs text-[var(--ink-muted)] font-mono-readout">
         <span>BODY OUTPUT // 3 CHANNELS</span>
         <span>FRONT VIEW</span>

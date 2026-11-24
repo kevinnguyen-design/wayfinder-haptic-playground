@@ -58,7 +58,11 @@ export function Hero() {
                 {formatPatternReadout(activePattern)}
               </span>
             </div>
-            <p className="mt-2 text-sm font-medium text-[var(--ink)]">
+            <p
+              data-testid="caption"
+              data-cue={activeCue}
+              className="mt-2 text-sm font-medium text-[var(--ink)]"
+            >
               {formatCueCaption(activeCue, activePattern)}
             </p>
           </div>

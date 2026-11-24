@@ -8,6 +8,8 @@
  *   e. no-network check               (scripts/check-no-network.mjs)
  *   f. brief data-fidelity spec test
  *   g. missing-globals robustness tests
+ *   h. headless browser smoke test (Playwright vs vite preview)
+ *   i. Lighthouse mobile report (report-only; "skipped" when no Chrome)
  *
  * Prints a PASS/FAIL table with the measured values and exits non-zero on any
  * failure. Thresholds are never adjusted here.
@@ -26,7 +28,9 @@ const tmpDir = join(root, 'node_modules', '.tmp');
 if (!existsSync(tmpDir)) mkdirSync(tmpDir, { recursive: true });
 
 const rows = [];
-const record = (name, ok, detail) => rows.push({ name, ok, detail });
+const record = (name, ok, detail, reportOnly = false) =>
+  rows.push({ name, ok, detail, reportOnly });
+const CATEGORIES = ['performance', 'accessibility', 'best-practices', 'seo'];
 
 function exec(cmd, args, { shell = false } = {}) {
   const started = Date.now();
@@ -75,7 +79,7 @@ function firstError(res) {
     .split(/\r?\n/)
     .map((l) => l.trim())
     .find((l) => l && /error|failed|FAIL|not found|cannot|violation/i.test(l));
-  return (line ?? (res.error?.message ?? 'see output')).slice(0, 140);
+  return (line ?? res.error?.message ?? 'see output').slice(0, 140);
 }
 
 function parseJson(text) {
@@ -122,9 +126,7 @@ function countTests(text) {
   record(
     'test',
     ok,
-    ok
-      ? `${counts.tests ?? '?'} tests in ${counts.files ?? '?'} files passed`
-      : firstError(res),
+    ok ? `${counts.tests ?? '?'} tests in ${counts.files ?? '?'} files passed` : firstError(res),
   );
 }
 {
@@ -216,25 +218,53 @@ function runVitestFile(name, file) {
   record(
     name,
     ok,
-    ok ? `${passed} passed, ${failed} failed` : firstError(res) || `${passed ?? '?'} passed, ${failed ?? '?'} failed`,
+    ok
+      ? `${passed} passed, ${failed} failed`
+      : firstError(res) || `${passed ?? '?'} passed, ${failed ?? '?'} failed`,
   );
 }
 runVitestFile('fidelity', 'src/core/data/brief-fidelity.test.ts');
 runVitestFile('robustness', 'src/adapters/robustness.test.ts');
 
+// --- h. headless browser smoke test (Playwright vs vite preview) ------------
+{
+  const res = nodeScript('scripts/smoke.mjs');
+  const json = parseJson(res.stdout);
+  const ok = res.status === 0 && json !== null && json.summary?.failed === 0;
+  record('smoke', ok, json ? json.summary.detail.slice(0, 96) : firstError(res));
+}
+
+// --- i. lighthouse (report only, never fails the gate) ----------------------
+{
+  const res = nodeScript('scripts/lighthouse.mjs');
+  const json = parseJson(res.stdout);
+  const detail = json
+    ? json.skipped
+      ? `skipped: ${json.reason}`
+      : CATEGORIES.map((c) => `${c} ${json.scores[c]}`).join(' · ')
+    : 'no result';
+  record('lighthouse', true, `${detail} (report only)`, true);
+}
+
 // --- table ------------------------------------------------------------------
 const width = Math.max(6, ...rows.map((r) => r.name.length));
-const line = (name, result, detail) =>
-  `${name.padEnd(width)}  ${result.padEnd(6)}  ${detail}`;
+const line = (name, result, detail) => `${name.padEnd(width)}  ${result.padEnd(6)}  ${detail}`;
 
 console.log('');
 console.log(line('STEP', 'RESULT', 'MEASURED'));
 console.log('-'.repeat(width + 2 + 6 + 2 + 60));
 for (const row of rows) {
-  console.log(line(row.name, row.ok ? 'PASS' : 'FAIL', row.detail));
+  const result = row.reportOnly ? 'REPORT' : row.ok ? 'PASS' : 'FAIL';
+  console.log(line(row.name, result, row.detail));
 }
-const failed = rows.filter((r) => !r.ok).length;
+const failed = rows.filter((r) => !r.ok && !r.reportOnly).length;
+const gateRows = rows.filter((r) => !r.reportOnly);
+const reportOnly = rows.filter((r) => r.reportOnly).length;
 console.log('');
-console.log(`Gate: ${failed === 0 ? 'PASS' : 'FAIL'} (${rows.length - failed}/${rows.length} steps passed)`);
+console.log(
+  `Gate: ${failed === 0 ? 'PASS' : 'FAIL'} (${
+    gateRows.filter((r) => r.ok).length
+  }/${gateRows.length} steps passed${reportOnly ? `, ${reportOnly} report-only` : ''})`,
+);
 
 process.exitCode = failed === 0 ? 0 : 1;

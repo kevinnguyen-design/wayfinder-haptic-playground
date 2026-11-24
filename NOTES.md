@@ -21,7 +21,15 @@ Assumptions, decisions, and suggestions not built. See `docs/brief.md`.
 
 - Signal colour: `#ff5a1f` with `#111111` ink for primary fills and WCAG AA `--signal-text` variants (`#bd3605` light, `#ff7e4f` dark) for small readout text.
 - Hero headline (`"Directions you feel, not see."`) and subtitle taken from brief 3.1/10 placeholder inputs (`[YOUR COLOUR]`, `[YOUR HEADLINE]`, `[YOUR SUBTITLE]`); editable in `src/index.css` and `src/config.ts`.
-- Zero new runtime or dev dependencies added in phase 3.
+- Zero new runtime dependencies added in phase 3; the app bundle ships only react, react-dom and zustand.
+
+## Verification gate (phase 3 additions)
+
+- `npm run gate` runs lint, typecheck, test, build, prod audit, boundaries, budget, no-network, fidelity, robustness, the headless smoke test, then a report-only Lighthouse line.
+- New dev-only dependencies, all excluded from the shipped bundle (`--omit=dev` audit unaffected):
+  - `playwright` + `@axe-core/playwright`: the gate's headless DOM smoke test (`scripts/smoke.mjs`) against `vite preview` — console/network hygiene, cue timeline coverage, AudioContext unlock, reduced motion, 390 px layout, ≥44 px targets, axe-core contrast/ARIA in light and dark. No browser can assert live DOM state from vitest's node environment, and no screenshot/visual diff is used.
+  - `lighthouse`: mobile Performance/Accessibility/Best Practices/SEO numbers printed by the gate as **report only** — never fails a run, prints `skipped` when no Chrome is found.
+- CI (`ci.yml`) installs the Playwright Chromium build before `npm run gate`; Lighthouse uses the runner's preinstalled Chrome when present.
 
 ## Dependencies (one line each)
 
@@ -33,10 +41,12 @@ Assumptions, decisions, and suggestions not built. See `docs/brief.md`.
 - vitest: unit tests.
 - eslint, @eslint/js, typescript-eslint, eslint-plugin-react-hooks, eslint-plugin-react-refresh, globals, eslint-config-prettier: linting, plus the `core` import restriction.
 - prettier: formatting.
+- playwright, @axe-core/playwright: dev-only headless smoke test in the gate (see above). Not shipped in `dist`.
+- lighthouse: dev-only report-only metrics in the gate. Not shipped in `dist`.
 
 ## Known issues
 
-- `npm audit`: 12 high, all dev tooling (vite, vitest, typescript-eslint, plugin-react via picomatch/fdir/tinyglobby). Runtime deps: 0 (`npm audit --omit=dev`). Only fix is `npm audit fix --force` (breaking). Revisit when upstream ships patched releases.
+- `npm audit`: 0 vulnerabilities at last run (prod and dev). Earlier runs showed 12 high in dev tooling (vite, vitest, typescript-eslint, plugin-react via picomatch/fdir/tinyglobby), all since patched upstream; the gate re-checks on every run and only the prod (`--omit=dev`) count can fail it. Never uses `--force`.
 
 ## Suggestions (not built)
 

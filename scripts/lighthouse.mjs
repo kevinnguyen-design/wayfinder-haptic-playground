@@ -1,0 +1,148 @@
+#!/usr/bin/env node
+/**
+ * Lighthouse (mobile) report — REPORT ONLY, never fails the gate.
+ *
+ * Runs Lighthouse against `vite preview` and prints Performance, Accessibility,
+ * Best Practices and SEO scores. If no Chrome/Chromium binary can be found, it
+ * prints "skipped" and exits 0.
+ *
+ * stdout: JSON report. stderr: human line. Always exit 0.
+ */
+import { spawn, spawnSync } from 'node:child_process';
+import { existsSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const PORT = 4174;
+const BASE = `http://127.0.0.1:${PORT}`;
+
+const CATEGORIES = ['performance', 'accessibility', 'best-practices', 'seo'];
+
+function findChrome() {
+  const candidates = [
+    process.env.CHROME_PATH,
+    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    '/Applications/Chromium.app/Contents/MacOS/Chromium',
+    '/usr/bin/google-chrome',
+    '/usr/bin/google-chrome-stable',
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+  ].filter(Boolean);
+  const hit = candidates.find((c) => existsSync(c));
+  if (hit) return hit;
+  // Fall back to Playwright's bundled Chromium when installed.
+  const pwChromium = probePlaywrightChromium();
+  return pwChromium && existsSync(pwChromium) ? pwChromium : null;
+}
+
+function probePlaywrightChromium() {
+  const res = spawnSync(
+    process.execPath,
+    [
+      '-e',
+      "import('playwright').then(m=>process.stdout.write(m.chromium.executablePath())).catch(()=>{})",
+    ],
+    { cwd: root, encoding: 'utf8' },
+  );
+  return (res.stdout ?? '').trim() || null;
+}
+
+async function waitForPreview(timeoutMs = 30_000) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    try {
+      const res = await fetch(BASE + '/');
+      if (res.ok) return true;
+    } catch {
+      // Not up yet.
+    }
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  return false;
+}
+
+function finish(result) {
+  process.stderr.write(
+    result.skipped
+      ? `Lighthouse: skipped (${result.reason})\n`
+      : `Lighthouse (mobile): ${CATEGORIES.map((c) => `${c} ${result.scores[c]}`).join(' · ')} (0-100, report only)\n`,
+  );
+  process.stdout.write(JSON.stringify(result) + '\n');
+  process.exitCode = 0;
+}
+
+async function main() {
+  if (!existsSync(join(root, 'dist', 'index.html'))) {
+    finish({ skipped: true, reason: 'dist/index.html missing — run npm run build first' });
+    return;
+  }
+
+  const chromePath = findChrome();
+  if (!chromePath) {
+    finish({ skipped: true, reason: 'no Chrome/Chromium binary found' });
+    return;
+  }
+
+  const viteBin = join(root, 'node_modules', 'vite', 'bin', 'vite.js');
+  const server = spawn(
+    process.execPath,
+    [viteBin, 'preview', '--port', String(PORT), '--strictPort', '--host', '127.0.0.1'],
+    { cwd: root, stdio: 'ignore' },
+  );
+
+  try {
+    if (!(await waitForPreview())) {
+      finish({ skipped: true, reason: `vite preview did not answer on ${BASE}` });
+      return;
+    }
+
+    const outFile = join(tmpdir(), `wayfinder-lighthouse-${process.pid}.json`);
+    rmSync(outFile, { force: true });
+
+    const cli = join(root, 'node_modules', 'lighthouse', 'cli', 'index.js');
+    const res = spawnSync(
+      process.execPath,
+      [
+        cli,
+        BASE + '/',
+        `--only-categories=${CATEGORIES.join(',')}`,
+        '--output=json',
+        `--output-path=${outFile}`,
+        '--quiet',
+        `--chrome-path=${chromePath}`,
+        '--chrome-flags=--headless=new --disable-gpu --no-sandbox --disable-dev-shm-usage',
+      ],
+      {
+        cwd: root,
+        encoding: 'utf8',
+        env: { ...process.env, CHROME_PATH: chromePath },
+        timeout: 180_000,
+      },
+    );
+
+    if (res.status !== 0 || !existsSync(outFile)) {
+      const err = (res.stderr || res.stdout || 'unknown lighthouse failure').trim().slice(0, 200);
+      finish({ skipped: true, reason: `lighthouse run failed: ${err}` });
+      return;
+    }
+
+    const lhr = JSON.parse(readFileSync(outFile, 'utf8'));
+    rmSync(outFile, { force: true });
+    const scores = {};
+    for (const cat of CATEGORIES) {
+      const value = lhr.categories?.[cat]?.score;
+      scores[cat] = value == null ? 'n/a' : Math.round(value * 100);
+    }
+    finish({ skipped: false, scores, chrome: chromePath });
+  } catch (err) {
+    finish({ skipped: true, reason: String(err?.message ?? err).slice(0, 200) });
+  } finally {
+    server.kill();
+  }
+}
+
+await main();
