@@ -9,7 +9,8 @@
  *   f. brief data-fidelity spec test
  *   g. missing-globals robustness tests
  *   h. headless browser smoke test (Playwright vs vite preview)
- *   i. Lighthouse mobile report (report-only; "skipped" when no Chrome)
+ *   i. Phase 4 vocabulary acceptance  (Playwright vs vite preview)
+ *   j. Lighthouse mobile report (report-only; "skipped" when no Chrome)
  *
  * Prints a PASS/FAIL table with the measured values and exits non-zero on any
  * failure. Thresholds are never adjusted here.
@@ -180,7 +181,7 @@ function countTests(text) {
     'budget',
     ok,
     json
-      ? `${json.initialJsGzipKB} KB JS / ${json.totalInitialTransferKB} KB total (limits 120 / 200)`
+      ? `${json.initialJsGzipKB} KB JS / ${json.totalInitialTransferKB} KB total (limits 120 / 200); picker chunk=${json.patternPickerChunk}`
       : firstError(res),
   );
 }
@@ -234,7 +235,15 @@ runVitestFile('robustness', 'src/adapters/robustness.test.ts');
   record('smoke', ok, json ? json.summary.detail.slice(0, 96) : firstError(res));
 }
 
-// --- i. lighthouse (report only, never fails the gate) ----------------------
+// --- i. Phase 4 vocabulary acceptance ---------------------------------------
+{
+  const res = nodeScript('scripts/phase4.mjs');
+  const json = parseJson(res.stdout);
+  const ok = res.status === 0 && json !== null && json.summary?.failed === 0;
+  record('phase4', ok, json ? json.summary.detail.slice(0, 96) : firstError(res));
+}
+
+// --- j. lighthouse (report only, never fails the gate) ----------------------
 {
   const res = nodeScript('scripts/lighthouse.mjs');
   const json = parseJson(res.stdout);

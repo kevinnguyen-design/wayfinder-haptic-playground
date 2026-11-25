@@ -102,7 +102,13 @@ export function BodyDiagram({ channels }: BodyDiagramProps) {
         {CHANNELS.map((ch) => {
           const pulse = channels[ch.id];
           return (
-            <li key={ch.id} className="flex items-center justify-between px-3 py-2 text-xs">
+            <li
+              key={ch.id}
+              data-testid={`channel-${ch.id}`}
+              data-active={pulse.active ? 'true' : 'false'}
+              data-intensity={pulse.intensity.toFixed(2)}
+              className="flex items-center justify-between px-3 py-2 text-xs"
+            >
               <span className="font-medium text-[var(--ink)]">{ch.label}</span>
               <span
                 className="font-mono-readout px-2 py-0.5 border text-[11px]"

@@ -14,6 +14,19 @@ export const CUE_LABELS: Readonly<Record<CueId, string>> = {
   arrive: 'Arrive',
 };
 
+/** Plain-language meanings from brief 5.2, shown beside each cue row. */
+export const CUE_MEANINGS: Readonly<Record<CueId, string>> = {
+  start: "Ready, we're going.",
+  continue: 'Still on track.',
+  'slight-left': 'Small correction left.',
+  'slight-right': 'Small correction right.',
+  'turn-left': 'Turn left.',
+  'turn-right': 'Turn right.',
+  'u-turn': 'Turn around.',
+  'off-route': "You've left the route.",
+  arrive: "You've arrived.",
+};
+
 const CHANNEL_TAGS: Readonly<Record<ChannelId, string>> = {
   'insole-l': 'L-INSOLE',
   'insole-r': 'R-INSOLE',

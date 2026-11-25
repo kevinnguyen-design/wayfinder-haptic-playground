@@ -12,7 +12,7 @@
  * Usage: node scripts/check-budget.mjs [--json]
  * Exits 0 when within budget, 1 otherwise.
  */
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
@@ -55,6 +55,21 @@ const measured = files.filter((f) => existsSync(f.path)).map((f) => {
   return { ...f, rawBytes: raw.byteLength, gzipBytes: gzipSync(raw).byteLength };
 });
 
+// Phase 4 acceptance: the pattern picker must be its own lazy chunk, not part
+// of the initial bundle. Vite names it PatternPicker-<hash>.js.
+const initialRefs = new Set(localRefs);
+const lazyChunks = readdirSync(join(distDir, 'assets'))
+  .filter((name) => name.endsWith('.js') && !initialRefs.has(`/assets/${name}`))
+  .map((name) => {
+    const raw = readFileSync(join(distDir, 'assets', name));
+    return {
+      ref: `/assets/${name}`,
+      rawBytes: raw.byteLength,
+      gzipBytes: gzipSync(raw).byteLength,
+    };
+  });
+const patternPickerChunk = lazyChunks.some((chunk) => /^\/assets\/PatternPicker-[^/]+\.js$/.test(chunk.ref));
+
 const initialJsGzip = measured
   .filter((f) => f.kind === 'js')
   .reduce((sum, f) => sum + f.gzipBytes, 0);
@@ -71,6 +86,8 @@ const report = {
   totalLimitKB: 200,
   withinJsBudget: initialJsGzip <= JS_LIMIT_BYTES,
   withinTotalBudget: totalInitialTransfer <= TOTAL_LIMIT_BYTES,
+  lazyChunks,
+  patternPickerChunk,
   files: measured.map((f) => ({
     ref: f.ref ?? 'index.html',
     kind: f.kind,
@@ -87,7 +104,11 @@ if (process.argv.includes('--json')) {
   for (const f of report.files) {
     process.stderr.write(`  ${f.ref}  ${kb(f.gzipBytes)} KB gzip\n`);
   }
+  for (const chunk of report.lazyChunks) {
+    process.stderr.write(`  lazy ${chunk.ref}  ${kb(chunk.gzipBytes)} KB gzip\n`);
+  }
   process.stdout.write(JSON.stringify(report) + '\n');
 }
 
-process.exitCode = report.withinJsBudget && report.withinTotalBudget ? 0 : 1;
+process.exitCode =
+  report.withinJsBudget && report.withinTotalBudget && report.patternPickerChunk ? 0 : 1;

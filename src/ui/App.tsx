@@ -1,10 +1,13 @@
 import { useEffect } from 'react';
-import { hydrateVocabularyFromEnv, stepRunner } from '../state/store';
+import { hydrateVocabularyFromEnv, stepRunner, usePlaygroundStore } from '../state/store';
 import { Hero } from './Hero';
+import { VocabularySection } from './VocabularySection';
 
 const FIXED_DT_MS = 1000 / 60;
 
 export function App() {
+  const vocabularyId = usePlaygroundStore((state) => state.vocabulary.id);
+
   useEffect(() => {
     void hydrateVocabularyFromEnv();
   }, []);
@@ -45,8 +48,9 @@ export function App() {
   }, []);
 
   return (
-    <main>
+    <main data-vocabulary-id={vocabularyId}>
       <Hero />
+      <VocabularySection />
     </main>
   );
 }

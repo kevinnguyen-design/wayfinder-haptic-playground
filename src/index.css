@@ -11,7 +11,7 @@
   --rule: #cfcdc4;
   --grid-line: #e5e3da;
   --signal: #ff5a1f;
-  --signal-text: #bd3605;
+  --signal-text: #b23304;
   --signal-fill: rgba(255, 90, 31, 0.14);
   --signal-ink: #111111;
   --secondary: #394856;
@@ -52,9 +52,28 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-:where(a:any-link, button):focus-visible {
+:where(a:any-link, button, input, select, textarea):focus-visible {
   outline: 2px solid var(--signal);
   outline-offset: 2px;
+}
+
+/* Native dialog picker: bottom sheet on phones, centred panel from 640px. */
+.pattern-dialog {
+  margin: auto;
+  width: min(42rem, calc(100vw - 2rem));
+  max-width: 42rem;
+}
+
+.pattern-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+}
+
+@media (max-width: 639px) {
+  .pattern-dialog {
+    margin: auto 0 0;
+    width: 100%;
+    max-width: 100%;
+  }
 }
 
 @keyframes haptic-ring {

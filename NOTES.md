@@ -31,6 +31,22 @@ Assumptions, decisions, and suggestions not built. See `docs/brief.md`.
   - `lighthouse`: mobile Performance/Accessibility/Best Practices/SEO numbers printed by the gate as **report only** — never fails a run, prints `skipped` when no Chrome is found.
 - CI (`ci.yml`) installs the Playwright Chromium build before `npm run gate`; Lighthouse uses the runner's preinstalled Chrome when present.
 
+## Decisions (phase 4)
+
+- Vocabulary state lives in `src/state/vocabulary.ts` (pure helpers) and `src/state/store.ts` (zustand actions): assign, per-cue reset, whole reset, preset switch, JSON import, hash hydration.
+- A vocabulary is "custom" only while its library and assignments differ from its base preset; swapping a pattern back to the preset value clears the label.
+- Ambiguity warnings expand `findAmbiguities` pairs symmetrically and are memoised per vocabulary object in `VocabularySection`.
+- `PatternPicker` is a native `<dialog>` loaded with `React.lazy(() => import('./PatternPicker'))`, so it ships as its own chunk (`PatternPicker-*.js`, ~1.1 KB gzip). The budget check fails if that chunk is missing.
+- Share writes `#v=` only on an explicit "Share my vocabulary" click; edits never touch the hash. The hash is validated as untrusted input and wins over storage; any failure silently loads Default with no error UI.
+- Switching preset replaces the current vocabulary outright. **Undo is a possible later addition, not built.**
+- Zero new dependencies in phase 4; the runtime bundle is still react, react-dom and zustand.
+- Small text using `--signal-text` in the light theme was darkened from `#bd3605` to `#b23304` to reach 4.5:1 contrast (axe-core caught the preset chip at 4.45:1).
+
+## Verification gate (phase 4 additions)
+
+- `scripts/phase4.mjs` (Playwright vs `vite preview`, dev-only) asserts the Phase 4 acceptance list: rows/playback, lazy picker assignment and hero caption, all four presets warning-free, symmetric ambiguity warnings, share round trip in a fresh context, hostile hash fallback, storage restore and hash priority, throwing storage, JSON export/import, picker keyboard + focus return, axe light/dark with the dialog open, 390 px layout, ≥44 px targets, console/network hygiene, and the separate picker chunk.
+- Gate step count is now 12 + report-only Lighthouse.
+
 ## Dependencies (one line each)
 
 - react, react-dom: UI (brief 11).
