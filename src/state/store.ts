@@ -17,7 +17,12 @@ import {
 import { resolveCue } from '../core/cues';
 import { DEFAULT_ROUTE } from '../core/data/routes';
 import { DEFAULT_VOCABULARY } from '../core/data/vocabularies';
-import { createRouteRunner } from '../core/route';
+import {
+  deletePattern as deletePatternFromVocabulary,
+  upsertPattern,
+} from '../core/editor';
+import { createRouteRunner, type RouteRunner, type RunnerOptions } from '../core/route';
+import { clampStagePoint, randomRoute as buildRandomRoute, ROUTE } from '../core/routeBuilder';
 import type { CueId, Pattern, Point, Vocabulary } from '../core/types';
 import {
   DEFAULT_PRESET_ID,
@@ -31,6 +36,11 @@ import {
 const STORAGE_KEY = 'wayfinder:vocabulary';
 const LOOP_HOLD_MS = 800;
 const INITIAL_WALKER: Point = DEFAULT_ROUTE.points[0] ?? { x: 180, y: 440 };
+
+/** Custom routes do not auto-wander; only the demo loop demonstrates that. */
+const CUSTOM_ROUTE_OPTIONS: RunnerOptions = { speed: 40, lookaheadUnits: 40 };
+
+export type RouteMode = 'demo' | 'custom';
 
 export interface LastPlayed {
   cue: CueId;
@@ -61,6 +71,9 @@ export interface PlaygroundState {
   running: boolean;
   walker: Point;
   headingDeg: number;
+  routePoints: Point[];
+  routeMode: RouteMode;
+  speed: number;
   toggleSound: () => void;
   toggleRunning: () => void;
   setVocabulary: (vocabulary: Vocabulary, persist?: boolean, meta?: VocabularyMeta) => void;
@@ -71,6 +84,14 @@ export interface PlaygroundState {
   playPattern: (pattern: Pattern, cue?: CueId) => void;
   playCue: (cue: CueId) => void;
   importVocabulary: (text: string) => ImportResult;
+  savePattern: (pattern: Pattern, cue?: CueId) => void;
+  deletePattern: (patternId: string) => CueId[];
+  addWaypoint: (point: Point) => void;
+  clearRoute: () => void;
+  randomRoute: (seed?: number) => void;
+  resetRoute: () => void;
+  wanderOffRoute: () => void;
+  setSpeed: (speed: number) => void;
 }
 
 interface StoredVocabulary {
@@ -128,8 +149,25 @@ bus.subscribe(
 bus.subscribe(audio);
 bus.subscribe(vibration);
 
-const runner = createRouteRunner(DEFAULT_ROUTE.points, DEFAULT_ROUTE.options);
+function distinctPoints(points: readonly Point[]): Point[] {
+  const out: Point[] = [];
+  for (const point of points) {
+    const last = out[out.length - 1];
+    if (!last || Math.hypot(point.x - last.x, point.y - last.y) > 0.001) {
+      out.push({ x: point.x, y: point.y });
+    }
+  }
+  return out;
+}
+
+let runner: RouteRunner | null = createRouteRunner(DEFAULT_ROUTE.points, DEFAULT_ROUTE.options);
 let holdAfterDoneMs = 0;
+
+function rebuildRunner(points: readonly Point[], options: RunnerOptions): void {
+  holdAfterDoneMs = 0;
+  const unique = distinctPoints(points);
+  runner = unique.length >= 2 ? createRouteRunner(unique, options) : null;
+}
 
 export const usePlaygroundStore = create<PlaygroundState>((set, get) => ({
   vocabulary: DEFAULT_VOCABULARY,
@@ -144,6 +182,9 @@ export const usePlaygroundStore = create<PlaygroundState>((set, get) => ({
   running: true,
   walker: INITIAL_WALKER,
   headingDeg: 0,
+  routePoints: DEFAULT_ROUTE.points.map((p) => ({ ...p })),
+  routeMode: 'demo',
+  speed: 1,
 
   toggleSound() {
     userActivated = true;
@@ -227,13 +268,100 @@ export const usePlaygroundStore = create<PlaygroundState>((set, get) => ({
     });
     return { ok: true };
   },
+
+  savePattern(pattern, cue) {
+    const state = get();
+    let vocabulary = upsertPattern(state.vocabulary, pattern);
+    if (cue) {
+      vocabulary = {
+        ...vocabulary,
+        assignments: { ...vocabulary.assignments, [cue]: pattern.id },
+      };
+    }
+    state.setVocabulary(vocabulary, true, { basePresetId: state.basePresetId });
+  },
+
+  deletePattern(patternId) {
+    const state = get();
+    const base = getPreset(state.basePresetId);
+    const result = deletePatternFromVocabulary(state.vocabulary, patternId, base);
+    if (result.vocabulary === state.vocabulary) return [];
+    state.setVocabulary(result.vocabulary, true, { basePresetId: base.id });
+    return result.reassigned;
+  },
+
+  addWaypoint(point) {
+    const state = get();
+    const isFirst = state.routeMode === 'demo' || state.routePoints.length === 0;
+    if (!isFirst && state.routePoints.length >= ROUTE.maxPoints) return;
+    const placed = clampStagePoint(point);
+    const points = state.routeMode === 'demo' ? [placed] : [...state.routePoints, placed];
+    rebuildRunner(points, CUSTOM_ROUTE_OPTIONS);
+    set({
+      routePoints: points,
+      routeMode: 'custom',
+      walker: points[0] ?? placed,
+      headingDeg: 0,
+      activeCue: 'start',
+      activePattern: resolveCue(state.vocabulary, 'start'),
+    });
+  },
+
+  clearRoute() {
+    rebuildRunner([], CUSTOM_ROUTE_OPTIONS);
+    const state = get();
+    set({
+      routePoints: [],
+      routeMode: 'custom',
+      walker: INITIAL_WALKER,
+      headingDeg: 0,
+      activeCue: 'start',
+      activePattern: resolveCue(state.vocabulary, 'start'),
+    });
+  },
+
+  randomRoute(seed) {
+    const state = get();
+    const points = buildRandomRoute(seed);
+    rebuildRunner(points, CUSTOM_ROUTE_OPTIONS);
+    const first = points[0] ?? INITIAL_WALKER;
+    set({
+      routePoints: points,
+      routeMode: 'custom',
+      walker: first,
+      headingDeg: 0,
+      activeCue: 'start',
+      activePattern: resolveCue(state.vocabulary, 'start'),
+    });
+  },
+
+  resetRoute() {
+    const state = get();
+    rebuildRunner(DEFAULT_ROUTE.points, DEFAULT_ROUTE.options);
+    set({
+      routePoints: DEFAULT_ROUTE.points.map((p) => ({ ...p })),
+      routeMode: 'demo',
+      walker: INITIAL_WALKER,
+      headingDeg: 0,
+      activeCue: 'start',
+      activePattern: resolveCue(state.vocabulary, 'start'),
+    });
+  },
+
+  wanderOffRoute() {
+    runner?.nudgeOffRoute();
+  },
+
+  setSpeed(speed) {
+    set({ speed });
+  },
 }));
 
 export function stepRunner(dtMs: number): void {
   const state = usePlaygroundStore.getState();
-  if (!state.running) return;
+  if (!state.running || !runner) return;
 
-  const step = runner.step(dtMs);
+  const step = runner.step(dtMs * state.speed);
   const dx = step.position.x - state.walker.x;
   const dy = step.position.y - state.walker.y;
   const headingDeg =

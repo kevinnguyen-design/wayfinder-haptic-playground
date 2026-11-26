@@ -9,6 +9,7 @@ export interface VocabularyListProps {
   ambiguities: AmbiguityMap;
   lastPlayed: LastPlayed | null;
   onOpenPicker: (cue: CueId, opener: HTMLButtonElement) => void;
+  onEditPattern: (cue: CueId, opener: HTMLButtonElement) => void;
 }
 
 export function VocabularyList({
@@ -17,6 +18,7 @@ export function VocabularyList({
   ambiguities,
   lastPlayed,
   onOpenPicker,
+  onEditPattern,
 }: VocabularyListProps) {
   const playCue = usePlaygroundStore((state) => state.playCue);
   const resetCue = usePlaygroundStore((state) => state.resetCue);
@@ -90,6 +92,17 @@ export function VocabularyList({
                 className="min-h-[44px] min-w-[44px] border border-[var(--rule)] bg-[var(--surface-raised)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer"
               >
                 Change
+              </button>
+              <button
+                type="button"
+                data-testid="cue-edit"
+                onClick={(event) => onEditPattern(cue, event.currentTarget)}
+                aria-label={`${pattern.builtin ? 'Copy & edit' : 'Edit'} ${pattern.name}${
+                  pattern.builtin ? ' (duplicates the built-in pattern)' : ''
+                }`}
+                className="min-h-[44px] min-w-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer"
+              >
+                {pattern.builtin ? 'Copy & edit' : 'Edit'}
               </button>
               <button
                 type="button"

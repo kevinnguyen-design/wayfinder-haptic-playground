@@ -113,7 +113,8 @@ export default function PatternPicker({
             })}
           </div>
           <p className="mt-3 text-xs text-[var(--ink-muted)]">
-            Built-in patterns only. Tap a chip to preview it, then Assign.
+            Built-in patterns are read-only; your own patterns appear here too. Tap a chip to
+            preview it, then Assign.
           </p>
         </div>
       </div>

@@ -181,7 +181,7 @@ function countTests(text) {
     'budget',
     ok,
     json
-      ? `${json.initialJsGzipKB} KB JS / ${json.totalInitialTransferKB} KB total (limits 120 / 200); picker chunk=${json.patternPickerChunk}`
+      ? `${json.initialJsGzipKB} KB JS / ${json.totalInitialTransferKB} KB total (limits 120 / 200); picker chunk=${json.patternPickerChunk}; editor chunk=${json.patternEditorChunk}`
       : firstError(res),
   );
 }

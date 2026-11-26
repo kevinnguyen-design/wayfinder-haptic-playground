@@ -2,6 +2,7 @@ import { COPY } from '../config';
 import { formatCueCaption, formatPatternReadout } from '../core/cues';
 import { usePlaygroundStore } from '../state/store';
 import { BodyDiagram } from './BodyDiagram';
+import { RouteBuilder } from './RouteBuilder';
 import { Stage } from './Stage';
 
 export function Hero() {
@@ -13,6 +14,9 @@ export function Hero() {
   const running = usePlaygroundStore((s) => s.running);
   const walker = usePlaygroundStore((s) => s.walker);
   const headingDeg = usePlaygroundStore((s) => s.headingDeg);
+  const routePoints = usePlaygroundStore((s) => s.routePoints);
+  const routeMode = usePlaygroundStore((s) => s.routeMode);
+  const addWaypoint = usePlaygroundStore((s) => s.addWaypoint);
   const toggleSound = usePlaygroundStore((s) => s.toggleSound);
   const toggleRunning = usePlaygroundStore((s) => s.toggleRunning);
 
@@ -40,7 +44,14 @@ export function Hero() {
             headingDeg={headingDeg}
             cueCount={cueCount}
             hasActivePulse={hasActivePulse}
+            routePoints={routePoints}
+            waypointCount={routeMode === 'custom' ? routePoints.length : 0}
+            routeMode={routeMode}
+            onPlaceWaypoint={addWaypoint}
           />
+          <div className="mt-4">
+            <RouteBuilder />
+          </div>
         </div>
         <div className="lg:col-span-5 flex flex-col gap-4">
           <BodyDiagram channels={channels} />

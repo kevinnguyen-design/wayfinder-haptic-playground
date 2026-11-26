@@ -47,6 +47,23 @@ Assumptions, decisions, and suggestions not built. See `docs/brief.md`.
 - `scripts/phase4.mjs` (Playwright vs `vite preview`, dev-only) asserts the Phase 4 acceptance list: rows/playback, lazy picker assignment and hero caption, all four presets warning-free, symmetric ambiguity warnings, share round trip in a fresh context, hostile hash fallback, storage restore and hash priority, throwing storage, JSON export/import, picker keyboard + focus return, axe light/dark with the dialog open, 390 px layout, ≥44 px targets, console/network hygiene, and the separate picker chunk.
 - Gate step count is now 12 + report-only Lighthouse.
 
+## Decisions (phase 5)
+
+- `src/core/editor.ts` owns the editor model: 10 ms snap, 80 ms tap default, 0.1–1 intensity, 1500 ms axis, 8 event / 60 ms same-channel-gap validation via `validatePattern`. `src/core/routeBuilder.ts` owns the 2–12 waypoint random route and stage clamping. Both are DOM-free and unit tested.
+- Custom pattern ids are `slug(name)` plus a four-character suffix, regenerated only when a new/duplicated pattern is saved; editing keeps the id. Ids appear in the picker, share hash and JSON export without extra plumbing.
+- Built-ins open as a duplicate (`Duplicate and edit`); "New pattern" starts empty. Deleting a custom pattern is a pure core reassignment (affected cues return to the base preset default) wrapped by the store, and the dialog names the affected cue count and preset before confirming.
+- `PatternEditor` is lazy (`PatternEditor-*.js`, ~4 KB gzip) and the budget check fails if either lazy chunk is missing. It is a native dialog: bottom sheet under 640 px, centred panel above.
+- Event blocks and resize handles are each ≥44×44 px. Handles sit just outside the block so short 80 ms events stay draggable on a phone; the selected event's handles take 44 px of lane space either side, which is why a tap right next to a selected block resizes instead of adding.
+- Block fill uses `color-mix` from the event intensity instead of element opacity so the 9 px readout keeps 4.5:1 contrast in both themes.
+- Custom routes use `CUSTOM_ROUTE_OPTIONS` (speed 40, lookahead 40, no auto-wander); the demo loop keeps its original wander behaviour. The first stage click replaces the demo points, and fewer than two points leaves the walker parked at the placed point. "Reset to demo loop" restores the demo route.
+- Zero new dependencies in phase 5; the runtime bundle is still react, react-dom and zustand. **Undo/redo is not built.**
+
+## Verification gate (phase 5 additions)
+
+- `scripts/check-budget.mjs` and `scripts/gate.mjs` now require and report the `PatternEditor-*.js` lazy chunk alongside the picker chunk.
+- Phase 5 acceptance lives in `src/core/editor.test.ts` and `src/core/routeBuilder.test.ts`: add/move/resize/delete/snap/clamp/id/duplicate/delete-with-reassign, every 4.3 rule pass and fail (including the 60 ms same-channel gap), deterministic seeded routes, 2–12 limits, bookends, and off-route nudges across 12+ geometries including the exact 20/50/135° boundaries.
+- Gate remains 12 steps + report-only Lighthouse; no Phase 5 Playwright script was added, so the manual editor/route checks are listed as unverified in the final report.
+
 ## Dependencies (one line each)
 
 - react, react-dom: UI (brief 11).

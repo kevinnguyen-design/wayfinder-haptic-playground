@@ -1,7 +1,8 @@
 import { lazy, Suspense, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { createBrowserCompressor } from '../adapters/compression';
 import { encodeVocabulary, toHash, vocabularyToJson } from '../core/codec';
-import { PATTERN_LIBRARY } from '../core/data/patterns';
+import { CUE_LABELS } from '../core/cues';
+import { duplicatePattern, emptyPattern } from '../core/editor';
 import { PRESETS } from '../core/data/vocabularies';
 import type { CueId, Pattern } from '../core/types';
 import { usePlaygroundStore } from '../state/store';
@@ -9,8 +10,14 @@ import { buildAmbiguityMap, customLabel, getPreset } from '../state/vocabulary';
 import { VocabularyList } from './VocabularyList';
 
 const PatternPicker = lazy(() => import('./PatternPicker'));
+const PatternEditor = lazy(() => import('./PatternEditor'));
 
-const BUILTIN_PATTERNS = PATTERN_LIBRARY.filter((pattern) => pattern.builtin);
+interface EditorState {
+  pattern: Pattern;
+  mode: 'new' | 'duplicate' | 'edit';
+  cue?: CueId;
+  opener: HTMLButtonElement | null;
+}
 
 export function VocabularySection() {
   const vocabulary = usePlaygroundStore((state) => state.vocabulary);
@@ -22,8 +29,11 @@ export function VocabularySection() {
   const assignPattern = usePlaygroundStore((state) => state.assignPattern);
   const playPattern = usePlaygroundStore((state) => state.playPattern);
   const importVocabulary = usePlaygroundStore((state) => state.importVocabulary);
+  const savePattern = usePlaygroundStore((state) => state.savePattern);
+  const deletePattern = usePlaygroundStore((state) => state.deletePattern);
 
   const [pickerCue, setPickerCue] = useState<CueId | null>(null);
+  const [editor, setEditor] = useState<EditorState | null>(null);
   const [status, setStatus] = useState('');
   const [shareUrl, setShareUrl] = useState('');
   const openerRef = useRef<HTMLButtonElement | null>(null);
@@ -31,6 +41,13 @@ export function VocabularySection() {
 
   const basePreset = getPreset(basePresetId);
   const ambiguities = useMemo(() => buildAmbiguityMap(vocabulary), [vocabulary]);
+  const pickerPatterns = useMemo(
+    () =>
+      Object.values(vocabulary.patterns).sort(
+        (a, b) => Number(b.builtin) - Number(a.builtin) || a.name.localeCompare(b.name),
+      ),
+    [vocabulary],
+  );
 
   const openPicker = (cue: CueId, opener: HTMLButtonElement) => {
     openerRef.current = opener;
@@ -54,6 +71,65 @@ export function VocabularySection() {
     setStatus('Pattern assigned.');
     closePicker();
   };
+
+  const openEditorForCue = (cue: CueId, opener: HTMLButtonElement) => {
+    const pattern = vocabulary.patterns[vocabulary.assignments[cue]];
+    if (!pattern) return;
+    setEditor(
+      pattern.builtin
+        ? {
+            pattern: duplicatePattern(pattern, Object.keys(vocabulary.patterns)),
+            mode: 'duplicate',
+            cue,
+            opener,
+          }
+        : { pattern, mode: 'edit', cue, opener },
+    );
+    setStatus('');
+    setShareUrl('');
+  };
+
+  const openNewPattern = (opener: HTMLButtonElement) => {
+    setEditor({ pattern: emptyPattern(), mode: 'new', opener });
+    setStatus('');
+    setShareUrl('');
+  };
+
+  const closeEditor = () => {
+    const opener = editor?.opener ?? null;
+    setEditor(null);
+    window.requestAnimationFrame(() => opener?.focus());
+  };
+
+  const handleSavePattern = (pattern: Pattern) => {
+    const cue = editor?.cue;
+    savePattern(pattern, cue);
+    setStatus(
+      `${editor?.mode === 'edit' ? 'Saved' : 'Created'} ${pattern.name}${
+        cue ? ` and assigned it to ${CUE_LABELS[cue]}` : ''
+      }.`,
+    );
+    closeEditor();
+  };
+
+  const handleDeletePattern = () => {
+    if (!editor) return;
+    const reassigned = deletePattern(editor.pattern.id);
+    setStatus(
+      `Deleted ${editor.pattern.name}. ${
+        reassigned.length > 0
+          ? `${reassigned.length} cue${reassigned.length === 1 ? '' : 's'} returned to ${basePreset.name}.`
+          : 'No cue was using it.'
+      }`,
+    );
+    closeEditor();
+  };
+
+  const usedBy = editor
+    ? Object.entries(vocabulary.assignments)
+        .filter(([, patternId]) => patternId === editor.pattern.id)
+        .map(([cue]) => CUE_LABELS[cue as CueId])
+    : [];
 
   const handleShare = async () => {
     setShareUrl('');
@@ -171,6 +247,14 @@ export function VocabularySection() {
               onChange={(event) => void handleImport(event)}
               className="hidden"
             />
+            <button
+              type="button"
+              data-testid="new-pattern"
+              onClick={(event) => openNewPattern(event.currentTarget)}
+              className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface-raised)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer"
+            >
+              New pattern
+            </button>
           </div>
         </div>
 
@@ -240,6 +324,7 @@ export function VocabularySection() {
           ambiguities={ambiguities}
           lastPlayed={lastPlayed}
           onOpenPicker={openPicker}
+          onEditPattern={openEditorForCue}
         />
       </div>
 
@@ -248,10 +333,30 @@ export function VocabularySection() {
           <PatternPicker
             cue={pickerCue}
             currentPatternId={vocabulary.assignments[pickerCue]}
-            patterns={BUILTIN_PATTERNS}
+            patterns={pickerPatterns}
             onPreview={previewPattern}
             onAssign={assignToPickerCue}
             onClose={closePicker}
+          />
+        </Suspense>
+      )}
+
+      {editor && (
+        <Suspense fallback={null}>
+          <PatternEditor
+            initial={editor.pattern}
+            mode={editor.mode}
+            existingIds={Object.keys(vocabulary.patterns)}
+            usedBy={usedBy}
+            basePresetName={basePreset.name}
+            onSave={handleSavePattern}
+            onDelete={
+              editor.mode === 'edit' && !editor.pattern.builtin
+                ? handleDeletePattern
+                : undefined
+            }
+            onClose={closeEditor}
+            onPlay={(pattern) => playPattern(pattern, editor.cue)}
           />
         </Suspense>
       )}

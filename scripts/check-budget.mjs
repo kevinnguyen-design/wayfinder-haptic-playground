@@ -55,8 +55,9 @@ const measured = files.filter((f) => existsSync(f.path)).map((f) => {
   return { ...f, rawBytes: raw.byteLength, gzipBytes: gzipSync(raw).byteLength };
 });
 
-// Phase 4 acceptance: the pattern picker must be its own lazy chunk, not part
-// of the initial bundle. Vite names it PatternPicker-<hash>.js.
+// Phase 4/5 acceptance: the picker and the pattern editor must each be their
+// own lazy chunk, not part of the initial bundle. Vite names them
+// PatternPicker-<hash>.js and PatternEditor-<hash>.js.
 const initialRefs = new Set(localRefs);
 const lazyChunks = readdirSync(join(distDir, 'assets'))
   .filter((name) => name.endsWith('.js') && !initialRefs.has(`/assets/${name}`))
@@ -69,6 +70,7 @@ const lazyChunks = readdirSync(join(distDir, 'assets'))
     };
   });
 const patternPickerChunk = lazyChunks.some((chunk) => /^\/assets\/PatternPicker-[^/]+\.js$/.test(chunk.ref));
+const patternEditorChunk = lazyChunks.some((chunk) => /^\/assets\/PatternEditor-[^/]+\.js$/.test(chunk.ref));
 
 const initialJsGzip = measured
   .filter((f) => f.kind === 'js')
@@ -88,6 +90,7 @@ const report = {
   withinTotalBudget: totalInitialTransfer <= TOTAL_LIMIT_BYTES,
   lazyChunks,
   patternPickerChunk,
+  patternEditorChunk,
   files: measured.map((f) => ({
     ref: f.ref ?? 'index.html',
     kind: f.kind,
@@ -111,4 +114,9 @@ if (process.argv.includes('--json')) {
 }
 
 process.exitCode =
-  report.withinJsBudget && report.withinTotalBudget && report.patternPickerChunk ? 0 : 1;
+  report.withinJsBudget &&
+  report.withinTotalBudget &&
+  report.patternPickerChunk &&
+  report.patternEditorChunk
+    ? 0
+    : 1;
