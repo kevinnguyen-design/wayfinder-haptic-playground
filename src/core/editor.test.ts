@@ -9,6 +9,7 @@ import {
   emptyPattern,
   moveEvent,
   normalizeEvents,
+  normalizeForEditing,
   resizeEvent,
   setEventIntensity,
   setEventShape,
@@ -95,6 +96,18 @@ describe('editor move and resize', () => {
 
   it('snaps resized durations', () => {
     expect(resizeEvent([ev()], 0, 213)[0]?.durationMs).toBe(210);
+  });
+
+  it('normalises fields for editing without hiding an over-length total', () => {
+    const [event] = normalizeForEditing([
+      ev({ startMs: 1004, durationMs: 596, intensity: 0.333 }),
+    ]);
+    expect(event).toMatchObject({
+      startMs: 1000,
+      durationMs: 600,
+      intensity: 0.33,
+    });
+    expect((event?.startMs ?? 0) + (event?.durationMs ?? 0)).toBe(1600);
   });
 
   it('deletes by index and normalises events on save', () => {

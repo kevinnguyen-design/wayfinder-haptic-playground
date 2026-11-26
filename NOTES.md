@@ -61,8 +61,11 @@ Assumptions, decisions, and suggestions not built. See `docs/brief.md`.
 ## Verification gate (phase 5 additions)
 
 - `scripts/check-budget.mjs` and `scripts/gate.mjs` now require and report the `PatternEditor-*.js` lazy chunk alongside the picker chunk.
-- Phase 5 acceptance lives in `src/core/editor.test.ts` and `src/core/routeBuilder.test.ts`: add/move/resize/delete/snap/clamp/id/duplicate/delete-with-reassign, every 4.3 rule pass and fail (including the 60 ms same-channel gap), deterministic seeded routes, 2–12 limits, bookends, and off-route nudges across 12+ geometries including the exact 20/50/135° boundaries.
-- Gate remains 12 steps + report-only Lighthouse; no Phase 5 Playwright script was added, so the manual editor/route checks are listed as unverified in the final report.
+- `scripts/phase5.mjs` (Playwright vs `vite preview`, dev-only) asserts the Phase 5 acceptance list: built-in duplicate-and-assign, live gap and over-length validation blocking Save, pointer drag/resize/snap on a 30 ms event, keyboard editing with aria-live, reload/share persistence, 12 waypoints plus a rejected 13th with a message, seeded random-route repeatability, custom-route cue sequence, wander and recovery, 2x timing, pause/reset, 390 px layout and 44 px hit areas, axe light/dark with the editor open and closed, and the editor chunk loading only on demand.
+- The over-length case is injected through a Playwright-only `window.__wayfinderTest.openPattern` hook (installed only when `navigator.webdriver` is true). The clamped timeline cannot create a pattern past 1500 ms, but the editor must still show and block one; `normalizeForEditing` preserves such a draft until the first move snaps it back into range.
+- `routeNotice` supplies the explicit "Route is full" message on a rejected 13th waypoint; it is cleared by add/clear/random/reset.
+- Gate is now 13 steps + report-only Lighthouse.
+- Phase 5 acceptance unit tests live in `src/core/editor.test.ts` and `src/core/routeBuilder.test.ts`: add/move/resize/delete/snap/clamp/id/duplicate/delete-with-reassign, every 4.3 rule pass and fail (including the 60 ms same-channel gap), deterministic seeded routes, 2–12 limits, bookends, and off-route nudges across 12+ geometries including the exact 20/50/135° boundaries.
 
 ## Dependencies (one line each)
 

@@ -74,6 +74,7 @@ export interface PlaygroundState {
   routePoints: Point[];
   routeMode: RouteMode;
   speed: number;
+  routeNotice: string;
   toggleSound: () => void;
   toggleRunning: () => void;
   setVocabulary: (vocabulary: Vocabulary, persist?: boolean, meta?: VocabularyMeta) => void;
@@ -185,6 +186,7 @@ export const usePlaygroundStore = create<PlaygroundState>((set, get) => ({
   routePoints: DEFAULT_ROUTE.points.map((p) => ({ ...p })),
   routeMode: 'demo',
   speed: 1,
+  routeNotice: '',
 
   toggleSound() {
     userActivated = true;
@@ -293,13 +295,19 @@ export const usePlaygroundStore = create<PlaygroundState>((set, get) => ({
   addWaypoint(point) {
     const state = get();
     const isFirst = state.routeMode === 'demo' || state.routePoints.length === 0;
-    if (!isFirst && state.routePoints.length >= ROUTE.maxPoints) return;
+    if (!isFirst && state.routePoints.length >= ROUTE.maxPoints) {
+      set({
+        routeNotice: `Route is full. Maximum ${ROUTE.maxPoints} waypoints; clear it to place more.`,
+      });
+      return;
+    }
     const placed = clampStagePoint(point);
     const points = state.routeMode === 'demo' ? [placed] : [...state.routePoints, placed];
     rebuildRunner(points, CUSTOM_ROUTE_OPTIONS);
     set({
       routePoints: points,
       routeMode: 'custom',
+      routeNotice: '',
       walker: points[0] ?? placed,
       headingDeg: 0,
       activeCue: 'start',
@@ -313,6 +321,7 @@ export const usePlaygroundStore = create<PlaygroundState>((set, get) => ({
     set({
       routePoints: [],
       routeMode: 'custom',
+      routeNotice: '',
       walker: INITIAL_WALKER,
       headingDeg: 0,
       activeCue: 'start',
@@ -328,6 +337,7 @@ export const usePlaygroundStore = create<PlaygroundState>((set, get) => ({
     set({
       routePoints: points,
       routeMode: 'custom',
+      routeNotice: '',
       walker: first,
       headingDeg: 0,
       activeCue: 'start',
@@ -341,6 +351,7 @@ export const usePlaygroundStore = create<PlaygroundState>((set, get) => ({
     set({
       routePoints: DEFAULT_ROUTE.points.map((p) => ({ ...p })),
       routeMode: 'demo',
+      routeNotice: '',
       walker: INITIAL_WALKER,
       headingDeg: 0,
       activeCue: 'start',

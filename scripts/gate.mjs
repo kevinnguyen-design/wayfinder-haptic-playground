@@ -10,7 +10,8 @@
  *   g. missing-globals robustness tests
  *   h. headless browser smoke test (Playwright vs vite preview)
  *   i. Phase 4 vocabulary acceptance  (Playwright vs vite preview)
- *   j. Lighthouse mobile report (report-only; "skipped" when no Chrome)
+ *   j. Phase 5 editor/route acceptance (Playwright vs vite preview)
+ *   k. Lighthouse mobile report (report-only; "skipped" when no Chrome)
  *
  * Prints a PASS/FAIL table with the measured values and exits non-zero on any
  * failure. Thresholds are never adjusted here.
@@ -243,7 +244,15 @@ runVitestFile('robustness', 'src/adapters/robustness.test.ts');
   record('phase4', ok, json ? json.summary.detail.slice(0, 96) : firstError(res));
 }
 
-// --- j. lighthouse (report only, never fails the gate) ----------------------
+// --- j. Phase 5 editor and route acceptance ---------------------------------
+{
+  const res = nodeScript('scripts/phase5.mjs');
+  const json = parseJson(res.stdout);
+  const ok = res.status === 0 && json !== null && json.summary?.failed === 0;
+  record('phase5', ok, json ? json.summary.detail.slice(0, 96) : firstError(res));
+}
+
+// --- k. lighthouse (report only, never fails the gate) ----------------------
 {
   const res = nodeScript('scripts/lighthouse.mjs');
   const json = parseJson(res.stdout);

@@ -112,6 +112,33 @@ export function normalizeEvents(events: readonly HapticEvent[]): HapticEvent[] {
   return events.map(clampEvent);
 }
 
+/**
+ * Editor-open normalisation: snap and clamp every field, but keep the event's
+ * start anywhere on the 0..1500 ms axis instead of forcing start + duration to
+ * fit. A pattern that runs past the axis must stay visible so the live
+ * validation can report it and block Save; the first move/resize then snaps it
+ * back into range via `clampEvent`.
+ */
+export function normalizeForEditing(events: readonly HapticEvent[]): HapticEvent[] {
+  return events.map((event) => {
+    const durationMs = clamp(
+      snapMs(event.durationMs),
+      EDITOR.minDurationMs,
+      EDITOR.maxDurationMs,
+    );
+    const startMs = clamp(snapMs(event.startMs), 0, EDITOR.axisMs);
+    const intensity =
+      Math.round(clamp(event.intensity, EDITOR.minIntensity, EDITOR.maxIntensity) * 100) / 100;
+    return {
+      channel: event.channel,
+      startMs,
+      durationMs,
+      intensity,
+      shape: event.shape ?? 'flat',
+    };
+  });
+}
+
 /** Lowercase ASCII slug. Non-Latin names fall back to "pattern". */
 export function slugify(name: string): string {
   const slug = name

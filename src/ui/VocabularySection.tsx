@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useRef, useState, type ChangeEvent } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { createBrowserCompressor } from '../adapters/compression';
 import { encodeVocabulary, toHash, vocabularyToJson } from '../core/codec';
 import { CUE_LABELS } from '../core/cues';
@@ -38,6 +38,26 @@ export function VocabularySection() {
   const [shareUrl, setShareUrl] = useState('');
   const openerRef = useRef<HTMLButtonElement | null>(null);
   const importRef = useRef<HTMLInputElement>(null);
+
+  // Playwright-only hook: open the editor with a raw draft so the acceptance
+  // suite can exercise validation states the clamped UI cannot create, such as
+  // a pattern that runs past the 1500 ms axis. Normal browsers never see it.
+  useEffect(() => {
+    if (!navigator.webdriver) return;
+    const testWindow = window as typeof window & {
+      __wayfinderTest?: { openPattern: (pattern: Pattern) => void };
+    };
+    testWindow.__wayfinderTest = {
+      openPattern: (pattern) => {
+        setEditor({ pattern, mode: 'edit', opener: null });
+        setStatus('');
+        setShareUrl('');
+      },
+    };
+    return () => {
+      delete testWindow.__wayfinderTest;
+    };
+  }, []);
 
   const basePreset = getPreset(basePresetId);
   const ambiguities = useMemo(() => buildAmbiguityMap(vocabulary), [vocabulary]);

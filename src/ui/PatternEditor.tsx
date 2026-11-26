@@ -7,6 +7,7 @@ import {
   EDITOR,
   moveEvent,
   normalizeEvents,
+  normalizeForEditing,
   patternTotalMs,
   resizeEvent,
   setEventIntensity,
@@ -72,7 +73,7 @@ export default function PatternEditor({
 
   const [name, setName] = useState(initial.name);
   const [description, setDescription] = useState(initial.description);
-  const [events, setEvents] = useState<HapticEvent[]>(normalizeEvents(initial.events));
+  const [events, setEvents] = useState<HapticEvent[]>(normalizeForEditing(initial.events));
   const [selected, setSelected] = useState<number | null>(events.length > 0 ? 0 : null);
   const [announcement, setAnnouncement] = useState('');
   const [confirmingDelete, setConfirmingDelete] = useState(false);

@@ -8,6 +8,7 @@ export function RouteBuilder() {
   const routePoints = usePlaygroundStore((state) => state.routePoints);
   const speed = usePlaygroundStore((state) => state.speed);
   const running = usePlaygroundStore((state) => state.running);
+  const routeNotice = usePlaygroundStore((state) => state.routeNotice);
   const clearRoute = usePlaygroundStore((state) => state.clearRoute);
   const randomRoute = usePlaygroundStore((state) => state.randomRoute);
   const resetRoute = usePlaygroundStore((state) => state.resetRoute);
@@ -52,6 +53,15 @@ export function RouteBuilder() {
       <p data-testid="route-hint" className="mt-1 text-xs text-[var(--ink-muted)]">
         {hint}
       </p>
+      {routeNotice && (
+        <p
+          data-testid="route-notice"
+          role="status"
+          className="mt-1 border-l-2 border-[var(--signal)] bg-[var(--signal-fill)] px-2 py-1 text-xs font-medium text-[var(--signal-text)]"
+        >
+          {routeNotice}
+        </p>
+      )}
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <button
