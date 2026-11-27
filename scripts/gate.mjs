@@ -11,7 +11,9 @@
  *   h. headless browser smoke test (Playwright vs vite preview)
  *   i. Phase 4 vocabulary acceptance  (Playwright vs vite preview)
  *   j. Phase 5 editor/route acceptance (Playwright vs vite preview)
- *   k. Lighthouse mobile report (report-only; "skipped" when no Chrome)
+ *   k. firmware unit and syntax checks (g++/clang++ syntax check is skipped when absent)
+ *   l. Phase 6 firmware/meta/a11y acceptance (Playwright vs vite preview)
+ *   m. Lighthouse mobile thresholds (skipped when no Chrome)
  *
  * Prints a PASS/FAIL table with the measured values and exits non-zero on any
  * failure. Thresholds are never adjusted here.
@@ -19,7 +21,7 @@
  * Usage: npm run gate
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -30,9 +32,23 @@ const tmpDir = join(root, 'node_modules', '.tmp');
 if (!existsSync(tmpDir)) mkdirSync(tmpDir, { recursive: true });
 
 const rows = [];
-const record = (name, ok, detail, reportOnly = false) =>
-  rows.push({ name, ok, detail, reportOnly });
+const record = (name, ok, detail, reportOnly = false, skipped = false) =>
+  rows.push({ name, ok, detail, reportOnly, skipped });
 const CATEGORIES = ['performance', 'accessibility', 'best-practices', 'seo'];
+const LIGHTHOUSE_THRESHOLDS = {
+  performance: 95,
+  accessibility: 95,
+  'best-practices': 95,
+  seo: 90,
+};
+const metrics = {
+  tests: null,
+  build: null,
+  bundle: null,
+  firmware: null,
+  phase6: null,
+  lighthouse: null,
+};
 
 function exec(cmd, args, { shell = false } = {}) {
   const started = Date.now();
@@ -122,9 +138,11 @@ function countTests(text) {
   record('typecheck', res.status === 0, res.status === 0 ? 'tsc clean' : firstError(res));
 }
 {
+  rmSync(join(tmpDir, 'firmware-syntax.json'), { force: true });
   const res = npm(['test']);
   const counts = countTests(res.stdout + res.stderr);
   const ok = res.status === 0 && !counts.failed;
+  metrics.tests = counts;
   record(
     'test',
     ok,
@@ -137,6 +155,7 @@ function countTests(text) {
     /dist\/assets\/(index-[^\s]+\.js)\s+[\d.]+\s*kB\s+[^\n]*gzip:\s*([\d.]+)\s*kB/,
   );
   const ok = res.status === 0;
+  metrics.build = { entryGzipKB: entry ? Number(entry[2]) : null };
   record('build', ok, ok ? `entry ${entry?.[2] ?? '?'} KB gzip` : firstError(res));
 }
 
@@ -178,11 +197,12 @@ function countTests(text) {
   const res = nodeScript('scripts/check-budget.mjs', ['--json']);
   const json = parseJson(res.stdout);
   const ok = res.status === 0 && json !== null;
+  metrics.bundle = json;
   record(
     'budget',
     ok,
     json
-      ? `${json.initialJsGzipKB} KB JS / ${json.totalInitialTransferKB} KB total (limits 120 / 200); picker chunk=${json.patternPickerChunk}; editor chunk=${json.patternEditorChunk}`
+      ? `${json.initialJsGzipKB} KB JS / ${json.totalInitialTransferKB} KB total (limits 120 / 200); picker chunk=${json.patternPickerChunk}; editor chunk=${json.patternEditorChunk}; firmware chunk=${json.firmwareModalChunk}`
       : firstError(res),
   );
 }
@@ -227,6 +247,32 @@ function runVitestFile(name, file) {
 }
 runVitestFile('fidelity', 'src/core/data/brief-fidelity.test.ts');
 runVitestFile('robustness', 'src/adapters/robustness.test.ts');
+runVitestFile('firmware', 'src/core/firmware.test.ts');
+{
+  const markerPath = join(tmpDir, 'firmware-syntax.json');
+  let marker = null;
+  if (existsSync(markerPath)) {
+    try {
+      marker = JSON.parse(readFileSync(markerPath, 'utf8'));
+    } catch {
+      marker = null;
+    }
+  }
+  const skipped = marker?.skipped === true;
+  const ok = skipped || marker?.ok === true;
+  metrics.firmware = marker;
+  record(
+    'firmware-syntax',
+    ok,
+    marker
+      ? skipped
+        ? `skipped: ${marker.reason}`
+        : `${marker.compiler} compiled ${marker.files?.length ?? 0} sketch(es)`
+      : 'marker missing — firmware syntax test did not run',
+    false,
+    skipped,
+  );
+}
 
 // --- h. headless browser smoke test (Playwright vs vite preview) ------------
 {
@@ -252,16 +298,45 @@ runVitestFile('robustness', 'src/adapters/robustness.test.ts');
   record('phase5', ok, json ? json.summary.detail.slice(0, 96) : firstError(res));
 }
 
-// --- k. lighthouse (report only, never fails the gate) ----------------------
+// --- k. Phase 6 firmware, meta and accessibility acceptance -----------------
+{
+  const res = nodeScript('scripts/phase6.mjs');
+  const json = parseJson(res.stdout);
+  const ok = res.status === 0 && json !== null && json.summary?.failed === 0;
+  metrics.phase6 = json?.summary ?? null;
+  record('phase6', ok, json ? json.summary.detail.slice(0, 96) : firstError(res));
+}
+
+// --- l. lighthouse mobile thresholds ---------------------------------------
 {
   const res = nodeScript('scripts/lighthouse.mjs');
   const json = parseJson(res.stdout);
+  const skipped = json?.skipped === true;
+  const scores = json?.scores ?? {};
+  const low = skipped
+    ? []
+    : CATEGORIES.filter((category) => {
+        const value = Number(scores[category]);
+        return !Number.isFinite(value) || value < LIGHTHOUSE_THRESHOLDS[category];
+      });
+  const ok = skipped || (res.status === 0 && low.length === 0);
   const detail = json
-    ? json.skipped
+    ? skipped
       ? `skipped: ${json.reason}`
-      : CATEGORIES.map((c) => `${c} ${json.scores[c]}`).join(' · ')
+      : `${CATEGORIES.map((c) => `${c} ${scores[c]}`).join(' · ')} (min ${Object.values(
+          LIGHTHOUSE_THRESHOLDS,
+        ).join('/')})`
     : 'no result';
-  record('lighthouse', true, `${detail} (report only)`, true);
+  metrics.lighthouse = json
+    ? {
+        skipped,
+        ok: json.ok === true,
+        scores,
+        low: json.low ?? [],
+        ...(json.reason ? { reason: json.reason } : {}),
+      }
+    : null;
+  record('lighthouse', ok, detail, false, skipped);
 }
 
 // --- table ------------------------------------------------------------------
@@ -272,17 +347,49 @@ console.log('');
 console.log(line('STEP', 'RESULT', 'MEASURED'));
 console.log('-'.repeat(width + 2 + 6 + 2 + 60));
 for (const row of rows) {
-  const result = row.reportOnly ? 'REPORT' : row.ok ? 'PASS' : 'FAIL';
+  const result = row.skipped ? 'SKIPPED' : row.reportOnly ? 'REPORT' : row.ok ? 'PASS' : 'FAIL';
   console.log(line(row.name, result, row.detail));
 }
-const failed = rows.filter((r) => !r.ok && !r.reportOnly).length;
+const failed = rows.filter((r) => !r.ok && !r.reportOnly && !r.skipped).length;
 const gateRows = rows.filter((r) => !r.reportOnly);
+const requiredRows = gateRows.filter((r) => !r.skipped);
+const skippedCount = rows.filter((r) => r.skipped).length;
 const reportOnly = rows.filter((r) => r.reportOnly).length;
 console.log('');
 console.log(
   `Gate: ${failed === 0 ? 'PASS' : 'FAIL'} (${
-    gateRows.filter((r) => r.ok).length
-  }/${gateRows.length} steps passed${reportOnly ? `, ${reportOnly} report-only` : ''})`,
+    requiredRows.filter((r) => r.ok).length
+  }/${requiredRows.length} steps passed${skippedCount ? `, ${skippedCount} skipped` : ''}${
+    reportOnly ? `, ${reportOnly} report-only` : ''
+  })`,
 );
+
+const metricsDoc = {
+  generatedAt: new Date().toISOString(),
+  gate: {
+    steps: gateRows.length,
+    passed: requiredRows.filter((r) => r.ok).length,
+    failed,
+    skipped: skippedCount,
+  },
+  tests: metrics.tests,
+  build: metrics.build,
+  bundle: metrics.bundle
+    ? {
+        initialJsGzipKB: metrics.bundle.initialJsGzipKB,
+        totalInitialTransferKB: metrics.bundle.totalInitialTransferKB,
+        jsLimitKB: metrics.bundle.jsLimitKB,
+        totalLimitKB: metrics.bundle.totalLimitKB,
+        patternPickerChunk: metrics.bundle.patternPickerChunk,
+        patternEditorChunk: metrics.bundle.patternEditorChunk,
+        firmwareModalChunk: metrics.bundle.firmwareModalChunk,
+      }
+    : null,
+  firmware: metrics.firmware,
+  phase6: metrics.phase6,
+  lighthouse: metrics.lighthouse,
+};
+mkdirSync(join(root, 'docs'), { recursive: true });
+writeFileSync(join(root, 'docs', 'metrics.json'), `${JSON.stringify(metricsDoc, null, 2)}\n`);
 
 process.exitCode = failed === 0 ? 0 : 1;

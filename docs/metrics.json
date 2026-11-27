@@ -1,0 +1,50 @@
+{
+  "generatedAt": "2026-11-27T15:25:40.599Z",
+  "gate": {
+    "steps": 17,
+    "passed": 16,
+    "failed": 0,
+    "skipped": 1
+  },
+  "tests": {
+    "tests": 318,
+    "files": 23,
+    "failed": false
+  },
+  "build": {
+    "entryGzipKB": 83.47
+  },
+  "bundle": {
+    "initialJsGzipKB": 84,
+    "totalInitialTransferKB": 89.76,
+    "jsLimitKB": 120,
+    "totalLimitKB": 200,
+    "patternPickerChunk": true,
+    "patternEditorChunk": true,
+    "firmwareModalChunk": true
+  },
+  "firmware": {
+    "skipped": true,
+    "reason": "no g++ or clang++ on PATH",
+    "compiler": null,
+    "ok": true,
+    "files": []
+  },
+  "phase6": {
+    "total": 12,
+    "passed": 12,
+    "failed": 0,
+    "detail": "12/12 assertions passed"
+  },
+  "lighthouse": {
+    "skipped": false,
+    "ok": true,
+    "scores": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 92
+    },
+    "low": []
+  }
+}

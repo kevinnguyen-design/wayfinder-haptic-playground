@@ -58,6 +58,36 @@ Assumptions, decisions, and suggestions not built. See `docs/brief.md`.
 - Custom routes use `CUSTOM_ROUTE_OPTIONS` (speed 40, lookahead 40, no auto-wander); the demo loop keeps its original wander behaviour. The first stage click replaces the demo points, and fewer than two points leaves the walker parked at the placed point. "Reset to demo loop" restores the demo route.
 - Zero new dependencies in phase 5; the runtime bundle is still react, react-dom and zustand. **Undo/redo is not built.**
 
+## Decisions (phase 6)
+
+- `src/core/firmware.ts` is a pure, DOM-free generator. It calls `validateVocabulary` before emitting anything, so an invalid or hostile vocabulary fails with a readable error instead of producing a half-plausible sketch. Output is deterministic.
+- Realtime mode emits `DRV2605_MODE_REALTIME`, `setRealtimeValue(...)` per event, `delay(...)` for gaps, a zero after each event and at the end, and splits ramps into four integer steps that sum to the event duration.
+- Effects mode uses a deliberately small ROM mapping (strong click, sharp click, soft bump, double click, strong buzz, buzz). Every effect line carries `// verify against TI DRV2605L datasheet`; ramps and long gaps carry a `TODO` instead of a guessed waveform.
+- LRA/ERM selects library 6/1 with a datasheet TODO. Channel changes go through `selectChannel(...)`, whose stub carries `// TODO: map to your I2C multiplexer port or driver instance.`
+- `FirmwareModal` is a native `<dialog>` loaded with `React.lazy(() => import('./FirmwareModal'))` (`FirmwareModal-*.js`, ~3.7 KB gzip). The lazy fallback is a fixed status chip, so loading a chunk cannot shift the document.
+- Copy uses `navigator.clipboard.writeText`; on failure it reveals a focused, selected read-only textarea. The code block is a plain `<pre>` with no highlighting library.
+- `SITE_URL` in `src/config.ts` feeds a small Vite `transformIndexHtml` plugin that writes title, description, canonical, Open Graph, Twitter card and light/dark `theme-color` tags. `scripts/og.mjs` captures `public/og.png` at 1200x630 from the built hero with reduced motion and a local-request guard.
+- `docs/metrics.json` is written by `npm run gate` from real test/build/bundle/Lighthouse output. Lighthouse is now enforced at 95/95/95/90 and is skipped only when no Chrome/Chromium binary exists.
+- Zero new dependencies in phase 6. The runtime bundle is still react, react-dom and zustand; Playwright, axe-core and Lighthouse remain dev-only.
+
+## Verification gate (phase 6 additions)
+
+- `scripts/firmware-syntax.test.mjs` writes eight sketches (default vocabulary x four mode/motor pairs, a ramp vocabulary, and hostile-but-valid patterns) and compiles each with `g++`/`clang++ -fsyntax-only` against stub Arduino headers. When neither compiler is on PATH it records `skipped` and the gate reports SKIPPED rather than passing silently.
+- `scripts/phase6.mjs` asserts document structure (one h1, no heading jumps, one main, labelled regions, accessible control names, forward tab order), firmware modal lazy-chunk loading, mode/motor switching, copy success, clipboard failure fallback, Escape and focus return, axe light/dark with the modal open, 390 px layout and 44 px controls, CLS < 0.05, console hygiene and local-only requests.
+- Gate step count is now 16 required steps plus one compiler-dependent skip.
+
+## Verification gate (phase 6 measured)
+
+| Check | Measured |
+| --- | --- |
+| Tests | 318 in 23 files |
+| Initial JS | 84 KB gzip (limit 120) |
+| Initial transfer | 89.76 KB (limit 200) |
+| Lighthouse mobile | Performance 100, Accessibility 100, Best Practices 100, SEO 92 |
+| Layout shift | CLS 0.000 |
+| axe | 0 violations, light and dark |
+| Firmware syntax | skipped: no `g++` or `clang++` on PATH |
+
 ## Verification gate (phase 5 additions)
 
 - `scripts/check-budget.mjs` and `scripts/gate.mjs` now require and report the `PatternEditor-*.js` lazy chunk alongside the picker chunk.

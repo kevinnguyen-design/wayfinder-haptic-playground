@@ -13,6 +13,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "gate": "node scripts/gate.mjs",
+    "og": "npm run build && node scripts/og.mjs",
     "format": "prettier --write ."
   },
   "dependencies": {

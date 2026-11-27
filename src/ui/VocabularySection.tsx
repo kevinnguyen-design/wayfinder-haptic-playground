@@ -11,6 +11,20 @@ import { VocabularyList } from './VocabularyList';
 
 const PatternPicker = lazy(() => import('./PatternPicker'));
 const PatternEditor = lazy(() => import('./PatternEditor'));
+const FirmwareModal = lazy(() => import('./FirmwareModal'));
+
+/** Fixed status chip: lazy chunks must not shift the document while loading. */
+function LazyFallback({ label }: { label: string }) {
+  return (
+    <div
+      role="status"
+      data-testid="lazy-loading"
+      className="fixed inset-x-4 bottom-4 z-50 mx-auto w-fit border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)] shadow-lg"
+    >
+      Loading {label}…
+    </div>
+  );
+}
 
 interface EditorState {
   pattern: Pattern;
@@ -34,9 +48,11 @@ export function VocabularySection() {
 
   const [pickerCue, setPickerCue] = useState<CueId | null>(null);
   const [editor, setEditor] = useState<EditorState | null>(null);
+  const [firmwareOpen, setFirmwareOpen] = useState(false);
   const [status, setStatus] = useState('');
   const [shareUrl, setShareUrl] = useState('');
   const openerRef = useRef<HTMLButtonElement | null>(null);
+  const firmwareOpenerRef = useRef<HTMLButtonElement | null>(null);
   const importRef = useRef<HTMLInputElement>(null);
 
   // Playwright-only hook: open the editor with a raw draft so the acceptance
@@ -119,6 +135,18 @@ export function VocabularySection() {
     const opener = editor?.opener ?? null;
     setEditor(null);
     window.requestAnimationFrame(() => opener?.focus());
+  };
+
+  const openFirmware = (opener: HTMLButtonElement) => {
+    firmwareOpenerRef.current = opener;
+    setFirmwareOpen(true);
+    setStatus('');
+    setShareUrl('');
+  };
+
+  const closeFirmware = () => {
+    setFirmwareOpen(false);
+    window.requestAnimationFrame(() => firmwareOpenerRef.current?.focus());
   };
 
   const handleSavePattern = (pattern: Pattern) => {
@@ -275,6 +303,14 @@ export function VocabularySection() {
             >
               New pattern
             </button>
+            <button
+              type="button"
+              data-testid="firmware-open"
+              onClick={(event) => openFirmware(event.currentTarget)}
+              className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface-raised)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer"
+            >
+              Firmware export
+            </button>
           </div>
         </div>
 
@@ -349,7 +385,7 @@ export function VocabularySection() {
       </div>
 
       {pickerCue && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<LazyFallback label="pattern picker" />}>
           <PatternPicker
             cue={pickerCue}
             currentPatternId={vocabulary.assignments[pickerCue]}
@@ -362,7 +398,7 @@ export function VocabularySection() {
       )}
 
       {editor && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<LazyFallback label="pattern editor" />}>
           <PatternEditor
             initial={editor.pattern}
             mode={editor.mode}
@@ -378,6 +414,12 @@ export function VocabularySection() {
             onClose={closeEditor}
             onPlay={(pattern) => playPattern(pattern, editor.cue)}
           />
+        </Suspense>
+      )}
+
+      {firmwareOpen && (
+        <Suspense fallback={<LazyFallback label="firmware export" />}>
+          <FirmwareModal vocabulary={vocabulary} onClose={closeFirmware} />
         </Suspense>
       )}
     </section>

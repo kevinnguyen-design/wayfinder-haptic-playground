@@ -50,6 +50,17 @@ for (const key of ['github', 'linkedin']) {
     // Ignore malformed placeholder.
   }
 }
+// The canonical link points at the site's own future origin, not a third party.
+const siteUrl = config.match(/SITE_URL\s*=\s*'([^']+)'/)?.[1];
+if (siteUrl) {
+  try {
+    const host = new URL(siteUrl).hostname.toLowerCase();
+    allowHosts.add(host);
+    allowHosts.add(host.replace(/^www\./, ''));
+  } catch {
+    // Ignore malformed placeholder.
+  }
+}
 
 const isAllowedHost = (host) => {
   const h = host.toLowerCase();

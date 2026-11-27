@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /**
- * Lighthouse (mobile) report — REPORT ONLY, never fails the gate.
+ * Lighthouse (mobile) thresholds — the gate fails below 95/95/95/90.
  *
  * Runs Lighthouse against `vite preview` and prints Performance, Accessibility,
  * Best Practices and SEO scores. If no Chrome/Chromium binary can be found, it
  * prints "skipped" and exits 0.
  *
- * stdout: JSON report. stderr: human line. Always exit 0.
+ * stdout: JSON report. stderr: human line.
  */
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, rmSync } from 'node:fs';
@@ -19,6 +19,12 @@ const PORT = 4174;
 const BASE = `http://127.0.0.1:${PORT}`;
 
 const CATEGORIES = ['performance', 'accessibility', 'best-practices', 'seo'];
+const THRESHOLDS = {
+  performance: 95,
+  accessibility: 95,
+  'best-practices': 95,
+  seo: 90,
+};
 
 function findChrome() {
   const candidates = [
@@ -69,15 +75,23 @@ function finish(result) {
   process.stderr.write(
     result.skipped
       ? `Lighthouse: skipped (${result.reason})\n`
-      : `Lighthouse (mobile): ${CATEGORIES.map((c) => `${c} ${result.scores[c]}`).join(' · ')} (0-100, report only)\n`,
+      : `Lighthouse (mobile): ${CATEGORIES.map((c) => `${c} ${result.scores[c]}`).join(' · ')} ` +
+          `(min ${Object.values(THRESHOLDS).join('/')})` +
+          `${result.ok ? '' : ` — ${result.reason ?? 'below threshold'}`}\n`,
   );
   process.stdout.write(JSON.stringify(result) + '\n');
-  process.exitCode = 0;
+  process.exitCode = result.skipped || result.ok ? 0 : 1;
 }
 
 async function main() {
   if (!existsSync(join(root, 'dist', 'index.html'))) {
-    finish({ skipped: true, reason: 'dist/index.html missing — run npm run build first' });
+    finish({
+      skipped: false,
+      ok: false,
+      scores: {},
+      low: CATEGORIES,
+      reason: 'dist/index.html missing — run npm run build first',
+    });
     return;
   }
 
@@ -96,7 +110,7 @@ async function main() {
 
   try {
     if (!(await waitForPreview())) {
-      finish({ skipped: true, reason: `vite preview did not answer on ${BASE}` });
+      finish({ skipped: false, ok: false, scores: {}, low: CATEGORIES, reason: `vite preview did not answer on ${BASE}` });
       return;
     }
 
@@ -126,7 +140,13 @@ async function main() {
 
     if (res.status !== 0 || !existsSync(outFile)) {
       const err = (res.stderr || res.stdout || 'unknown lighthouse failure').trim().slice(0, 200);
-      finish({ skipped: true, reason: `lighthouse run failed: ${err}` });
+      finish({
+        skipped: false,
+        ok: false,
+        scores: {},
+        low: CATEGORIES,
+        reason: `lighthouse run failed: ${err}`,
+      });
       return;
     }
 
@@ -137,9 +157,19 @@ async function main() {
       const value = lhr.categories?.[cat]?.score;
       scores[cat] = value == null ? 'n/a' : Math.round(value * 100);
     }
-    finish({ skipped: false, scores, chrome: chromePath });
+    const low = CATEGORIES.filter((category) => {
+      const value = Number(scores[category]);
+      return !Number.isFinite(value) || value < THRESHOLDS[category];
+    });
+    finish({ skipped: false, ok: low.length === 0, scores, low, chrome: chromePath });
   } catch (err) {
-    finish({ skipped: true, reason: String(err?.message ?? err).slice(0, 200) });
+    finish({
+      skipped: false,
+      ok: false,
+      scores: {},
+      low: CATEGORIES,
+      reason: String(err?.message ?? err).slice(0, 200),
+    });
   } finally {
     server.kill();
   }

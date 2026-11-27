@@ -71,6 +71,7 @@ const lazyChunks = readdirSync(join(distDir, 'assets'))
   });
 const patternPickerChunk = lazyChunks.some((chunk) => /^\/assets\/PatternPicker-[^/]+\.js$/.test(chunk.ref));
 const patternEditorChunk = lazyChunks.some((chunk) => /^\/assets\/PatternEditor-[^/]+\.js$/.test(chunk.ref));
+const firmwareModalChunk = lazyChunks.some((chunk) => /^\/assets\/FirmwareModal-[^/]+\.js$/.test(chunk.ref));
 
 const initialJsGzip = measured
   .filter((f) => f.kind === 'js')
@@ -91,6 +92,7 @@ const report = {
   lazyChunks,
   patternPickerChunk,
   patternEditorChunk,
+  firmwareModalChunk,
   files: measured.map((f) => ({
     ref: f.ref ?? 'index.html',
     kind: f.kind,
@@ -117,6 +119,7 @@ process.exitCode =
   report.withinJsBudget &&
   report.withinTotalBudget &&
   report.patternPickerChunk &&
-  report.patternEditorChunk
+  report.patternEditorChunk &&
+  report.firmwareModalChunk
     ? 0
     : 1;
