@@ -2,8 +2,24 @@
   "name": "wayfinder-haptic-playground",
   "private": true,
   "version": "0.1.0",
+  "description": "Directions you feel, not see. A haptic navigation thesis concept, made playable.",
   "type": "module",
   "license": "MIT",
+  "author": "Kevin",
+  "homepage": "https://wayfinder-haptic-playground.vercel.app/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kevinnguyen-design/wayfinder-haptic-playground.git"
+  },
+  "keywords": [
+    "haptics",
+    "navigation",
+    "accessibility",
+    "react",
+    "vite",
+    "arduino",
+    "drv2605"
+  ],
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
@@ -14,6 +30,9 @@
     "test:watch": "vitest",
     "gate": "node scripts/gate.mjs",
     "og": "npm run build && node scripts/og.mjs",
+    "demo": "npm run build && node scripts/record-demo.mjs",
+    "readme:metrics": "node scripts/readme-metrics.mjs",
+    "verify:live": "node scripts/verify-live.mjs",
     "format": "prettier --write ."
   },
   "dependencies": {

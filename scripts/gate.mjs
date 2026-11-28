@@ -339,6 +339,70 @@ runVitestFile('firmware', 'src/core/firmware.test.ts');
   record('lighthouse', ok, detail, false, skipped);
 }
 
+// --- m. README, honesty and deployment contracts ----------------------------
+{
+  const res = nodeScript('scripts/check-readme.mjs');
+  const json = parseJson(res.stdout);
+  const ok = res.status === 0 && json?.ok === true;
+  record('readme', ok, json?.detail?.slice(0, 120) ?? firstError(res));
+}
+{
+  const res = nodeScript('scripts/check-honesty.mjs');
+  const json = parseJson(res.stdout);
+  const ok = res.status === 0 && json?.ok === true;
+  record('honesty', ok, json?.detail?.slice(0, 120) ?? firstError(res));
+}
+{
+  const res = nodeScript('scripts/check-deploy.mjs');
+  const json = parseJson(res.stdout);
+  const ok = res.status === 0 && json?.ok === true;
+  record('deploy', ok, json?.detail?.slice(0, 120) ?? firstError(res));
+}
+
+// The README region is checked against the metrics file the gate just wrote.
+// Write a provisional copy first so the check sees this run's measurements,
+// then rewrite it with the final gate counts after the table is printed.
+function metricsDoc(gateSummary) {
+  return {
+    generatedAt: new Date().toISOString(),
+    gate: gateSummary,
+    tests: metrics.tests,
+    build: metrics.build,
+    bundle: metrics.bundle
+      ? {
+          initialJsGzipKB: metrics.bundle.initialJsGzipKB,
+          totalInitialTransferKB: metrics.bundle.totalInitialTransferKB,
+          jsLimitKB: metrics.bundle.jsLimitKB,
+          totalLimitKB: metrics.bundle.totalLimitKB,
+          patternPickerChunk: metrics.bundle.patternPickerChunk,
+          patternEditorChunk: metrics.bundle.patternEditorChunk,
+          firmwareModalChunk: metrics.bundle.firmwareModalChunk,
+        }
+      : null,
+    firmware: metrics.firmware,
+    phase6: metrics.phase6,
+    lighthouse: metrics.lighthouse,
+  };
+}
+
+function writeMetrics(gateSummary) {
+  mkdirSync(join(root, 'docs'), { recursive: true });
+  writeFileSync(
+    join(root, 'docs', 'metrics.json'),
+    `${JSON.stringify(metricsDoc(gateSummary), null, 2)}\n`,
+  );
+}
+
+writeMetrics(null);
+{
+  const res = nodeScript('scripts/readme-metrics.mjs', ['--check']);
+  record(
+    'readme-metrics',
+    res.status === 0,
+    res.status === 0 ? 'region matches docs/metrics.json' : firstError(res),
+  );
+}
+
 // --- table ------------------------------------------------------------------
 const width = Math.max(6, ...rows.map((r) => r.name.length));
 const line = (name, result, detail) => `${name.padEnd(width)}  ${result.padEnd(6)}  ${detail}`;
@@ -364,32 +428,14 @@ console.log(
   })`,
 );
 
-const metricsDoc = {
-  generatedAt: new Date().toISOString(),
+const metricsDocFinal = {
   gate: {
     steps: gateRows.length,
     passed: requiredRows.filter((r) => r.ok).length,
     failed,
     skipped: skippedCount,
   },
-  tests: metrics.tests,
-  build: metrics.build,
-  bundle: metrics.bundle
-    ? {
-        initialJsGzipKB: metrics.bundle.initialJsGzipKB,
-        totalInitialTransferKB: metrics.bundle.totalInitialTransferKB,
-        jsLimitKB: metrics.bundle.jsLimitKB,
-        totalLimitKB: metrics.bundle.totalLimitKB,
-        patternPickerChunk: metrics.bundle.patternPickerChunk,
-        patternEditorChunk: metrics.bundle.patternEditorChunk,
-        firmwareModalChunk: metrics.bundle.firmwareModalChunk,
-      }
-    : null,
-  firmware: metrics.firmware,
-  phase6: metrics.phase6,
-  lighthouse: metrics.lighthouse,
 };
-mkdirSync(join(root, 'docs'), { recursive: true });
-writeFileSync(join(root, 'docs', 'metrics.json'), `${JSON.stringify(metricsDoc, null, 2)}\n`);
+writeMetrics(metricsDocFinal.gate);
 
 process.exitCode = failed === 0 ? 0 : 1;

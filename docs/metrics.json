@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-11-27T15:25:40.599Z",
+  "generatedAt": "2026-11-28T14:35:24.510Z",
   "gate": {
-    "steps": 17,
-    "passed": 16,
+    "steps": 21,
+    "passed": 20,
     "failed": 0,
     "skipped": 1
   },
@@ -43,7 +43,7 @@
       "performance": 100,
       "accessibility": 100,
       "best-practices": 100,
-      "seo": 92
+      "seo": 100
     },
     "low": []
   }

@@ -97,6 +97,21 @@ Assumptions, decisions, and suggestions not built. See `docs/brief.md`.
 - Gate is now 13 steps + report-only Lighthouse.
 - Phase 5 acceptance unit tests live in `src/core/editor.test.ts` and `src/core/routeBuilder.test.ts`: add/move/resize/delete/snap/clamp/id/duplicate/delete-with-reassign, every 4.3 rule pass and fail (including the 60 ms same-channel gap), deterministic seeded routes, 2–12 limits, bookends, and off-route nudges across 12+ geometries including the exact 20/50/135° boundaries.
 
+## Decisions (phase 7)
+
+- Deployment host is **Vercel** with the project at the domain root. No real URLs were supplied during the build, so `src/config.ts` uses `https://wayfinder-haptic-playground.vercel.app`, GitHub `kevinnguyen-design/wayfinder-haptic-playground` and LinkedIn `kevinnguyen-design`; replace them if the actual accounts differ. `NOTES.md` is the only place this assumption is recorded.
+- `vercel.json` is intentionally small: Vite build/output plus immutable asset caching and baseline security headers. Vercel's Git integration performs the deployment; no token or deploy workflow is stored in the repo.
+- `README.md` is generated only for its metrics region. `scripts/readme-metrics.mjs` renders `docs/metrics.json`; `npm run readme:metrics` writes the region and `--check` fails the gate when it drifts. No measured number is typed by hand.
+- `scripts/record-demo.mjs` records a 390x844 hero clip to `docs/demo.webm` and prints an ffmpeg GIF command. ffmpeg is not on PATH on this machine, so the webm is kept and GIF conversion is skipped. The README keeps the marked GIF placeholder.
+- `scripts/check-readme.mjs`, `scripts/check-honesty.mjs`, `scripts/check-deploy.mjs` and `scripts/verify-live.mjs` are dev-only. The first three run in the gate; `verify:live` takes an explicit URL and is not called by the gate.
+- `public/robots.txt` and `public/sitemap.xml` point at `SITE_URL`. No analytics or tracking was added.
+
+## Verification gate (phase 7 additions)
+
+- Gate rows now include `readme` (headings, two marked placeholders, relative links, absolute-host allowlist, live-demo link), `honesty` (banned claims plus thesis/form-prototype wording), `deploy` (Vercel root base, required `dist` files, root-relative assets, canonical/OG/robots/sitemap and no third-party request hosts) and `readme-metrics` (README region equals `docs/metrics.json`).
+- `npm run verify:live -- <url>` checks load, console/network hygiene, cue changes, a `#v=` share round trip against `data-pattern-id`, the OG image response and document headers. It has only been run against `vite preview`; the deployed URL has not been contacted.
+- Gate step count is now 20 required steps plus one compiler-dependent skip.
+
 ## Dependencies (one line each)
 
 - react, react-dom: UI (brief 11).
