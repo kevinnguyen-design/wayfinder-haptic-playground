@@ -161,7 +161,28 @@ async function main() {
       const value = Number(scores[category]);
       return !Number.isFinite(value) || value < THRESHOLDS[category];
     });
-    finish({ skipped: false, ok: low.length === 0, scores, low, chrome: chromePath });
+    const failingAudits =
+      low.length === 0
+        ? []
+        : Object.entries(lhr.audits ?? {})
+            .filter(
+              ([, audit]) =>
+                typeof audit.score === 'number' &&
+                audit.score < 1 &&
+                audit.scoreDisplayMode !== 'notApplicable' &&
+                audit.scoreDisplayMode !== 'informative',
+            )
+            .sort((a, b) => (a[1].score ?? 1) - (b[1].score ?? 1))
+            .slice(0, 4)
+            .map(([id, audit]) => `${id}=${audit.displayValue ?? audit.score}`);
+    finish({
+      skipped: false,
+      ok: low.length === 0,
+      scores,
+      low,
+      chrome: chromePath,
+      ...(failingAudits.length > 0 ? { reason: `low audits: ${failingAudits.join('; ')}` } : {}),
+    });
   } catch (err) {
     finish({
       skipped: false,

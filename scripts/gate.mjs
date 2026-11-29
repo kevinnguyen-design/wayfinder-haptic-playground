@@ -118,13 +118,20 @@ function parseJson(text) {
   }
 }
 
+function stripAnsi(text) {
+  // GitHub Actions enables colour by default; the counts are still plain text
+  // once the SGR sequences are removed.
+  return text.replace(/\u001b\[[0-9;]*m/g, '');
+}
+
 function countTests(text) {
-  const tests = text.match(/Tests\s+(\d+)\s+passed/);
-  const files = text.match(/Test Files\s+(\d+)\s+passed/);
+  const clean = stripAnsi(text);
+  const tests = clean.match(/Tests\s+(\d+)\s+passed/);
+  const files = clean.match(/Test Files\s+(\d+)\s+passed/);
   return {
     tests: tests ? Number(tests[1]) : null,
     files: files ? Number(files[1]) : null,
-    failed: /Tests\s+\d+\s+failed/.test(text) || /Test Files\s+\d+\s+failed/.test(text),
+    failed: /Tests\s+\d+\s+failed/.test(clean) || /Test Files\s+\d+\s+failed/.test(clean),
   };
 }
 
@@ -141,12 +148,17 @@ function countTests(text) {
   rmSync(join(tmpDir, 'firmware-syntax.json'), { force: true });
   const res = npm(['test']);
   const counts = countTests(res.stdout + res.stderr);
-  const ok = res.status === 0 && !counts.failed;
+  const ok =
+    res.status === 0 && !counts.failed && counts.tests !== null && counts.files !== null;
   metrics.tests = counts;
   record(
     'test',
     ok,
-    ok ? `${counts.tests ?? '?'} tests in ${counts.files ?? '?'} files passed` : firstError(res),
+    ok
+      ? `${counts.tests} tests in ${counts.files} files passed`
+      : counts.tests === null || counts.files === null
+        ? `could not parse vitest counts (${firstError(res)})`
+        : firstError(res),
   );
 }
 {
@@ -325,7 +337,7 @@ runVitestFile('firmware', 'src/core/firmware.test.ts');
       ? `skipped: ${json.reason}`
       : `${CATEGORIES.map((c) => `${c} ${scores[c]}`).join(' · ')} (min ${Object.values(
           LIGHTHOUSE_THRESHOLDS,
-        ).join('/')})`
+        ).join('/')})${json.reason ? ` — ${json.reason}` : ''}`
     : 'no result';
   metrics.lighthouse = json
     ? {
@@ -359,9 +371,10 @@ runVitestFile('firmware', 'src/core/firmware.test.ts');
   record('deploy', ok, json?.detail?.slice(0, 120) ?? firstError(res));
 }
 
-// The README region is checked against the metrics file the gate just wrote.
-// Write a provisional copy first so the check sees this run's measurements,
-// then rewrite it with the final gate counts after the table is printed.
+// The README region is checked against the committed docs/metrics.json. Run
+// `npm run gate -- --write-metrics` to refresh that snapshot after a real run;
+// CI must not rewrite it, or a slower runner's Lighthouse score would churn the
+// README instead of testing it.
 function metricsDoc(gateSummary) {
   return {
     generatedAt: new Date().toISOString(),
@@ -393,7 +406,6 @@ function writeMetrics(gateSummary) {
   );
 }
 
-writeMetrics(null);
 {
   const res = nodeScript('scripts/readme-metrics.mjs', ['--check']);
   record(
@@ -428,14 +440,15 @@ console.log(
   })`,
 );
 
-const metricsDocFinal = {
-  gate: {
-    steps: gateRows.length,
-    passed: requiredRows.filter((r) => r.ok).length,
-    failed,
-    skipped: skippedCount,
-  },
+const gateSummary = {
+  steps: gateRows.length,
+  passed: requiredRows.filter((r) => r.ok).length,
+  failed,
+  skipped: skippedCount,
 };
-writeMetrics(metricsDocFinal.gate);
+if (process.argv.includes('--write-metrics')) {
+  writeMetrics(gateSummary);
+  console.log('Wrote docs/metrics.json from this run.');
+}
 
 process.exitCode = failed === 0 ? 0 : 1;

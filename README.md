@@ -87,7 +87,7 @@ npm run readme:metrics
 npm run verify:live -- <url>
 ```
 
-`npm run gate` runs lint, typecheck, tests, build, budgets, the no-network and boundary checks, the browser acceptance suites, the README/honesty/deploy checks and Lighthouse. It writes `docs/metrics.json`. `npm run verify:live -- <url>` is the post-deploy smoke test; run it only after the URL is live.
+`npm run gate` runs lint, typecheck, tests, build, budgets, the no-network and boundary checks, the browser acceptance suites, the README/honesty/deploy checks and Lighthouse. It checks the committed `docs/metrics.json`; `npm run gate -- --write-metrics` refreshes that snapshot. `npm run verify:live -- <url>` is the post-deploy smoke test; run it only after the URL is live.
 
 ## License
 

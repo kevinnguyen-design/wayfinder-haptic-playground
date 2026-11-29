@@ -109,6 +109,7 @@ Assumptions, decisions, and suggestions not built. See `docs/brief.md`.
 ## Verification gate (phase 7 additions)
 
 - Gate rows now include `readme` (headings, two marked placeholders, relative links, absolute-host allowlist, live-demo link), `honesty` (banned claims plus thesis/form-prototype wording), `deploy` (Vercel root base, required `dist` files, root-relative assets, canonical/OG/robots/sitemap and no third-party request hosts) and `readme-metrics` (README region equals `docs/metrics.json`).
+- `npm run gate` checks the committed `docs/metrics.json` and does not rewrite it; `npm run gate -- --write-metrics` refreshes it deliberately. This keeps CI from churning the README when a slower runner returns a different Lighthouse score.
 - `npm run verify:live -- <url>` checks load, console/network hygiene, cue changes, a `#v=` share round trip against `data-pattern-id`, the OG image response and document headers. It has only been run against `vite preview`; the deployed URL has not been contacted.
 - Gate step count is now 20 required steps plus one compiler-dependent skip.
 
