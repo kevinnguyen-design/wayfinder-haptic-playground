@@ -3,7 +3,11 @@ import { hydrateVocabularyFromEnv, stepRunner, usePlaygroundStore } from '../sta
 import { Hero } from './Hero';
 import { VocabularySection } from './VocabularySection';
 
-const FIXED_DT_MS = 1000 / 60;
+// 30 Hz keeps the walker moving smoothly while halving the store writes and
+// React work that a 60 Hz loop would add to the main thread on a throttled
+// phone. The runner still advances by the same elapsed time, so cue timing and
+// route speed do not change.
+const FIXED_DT_MS = 1000 / 30;
 
 export function App() {
   const vocabularyId = usePlaygroundStore((state) => state.vocabulary.id);
