@@ -12,8 +12,6 @@ export function Hero() {
   const channels = usePlaygroundStore((s) => s.channels);
   const muted = usePlaygroundStore((s) => s.muted);
   const running = usePlaygroundStore((s) => s.running);
-  const walker = usePlaygroundStore((s) => s.walker);
-  const headingDeg = usePlaygroundStore((s) => s.headingDeg);
   const routePoints = usePlaygroundStore((s) => s.routePoints);
   const routeMode = usePlaygroundStore((s) => s.routeMode);
   const addWaypoint = usePlaygroundStore((s) => s.addWaypoint);
@@ -40,8 +38,6 @@ export function Hero() {
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
         <div className="lg:col-span-7">
           <Stage
-            walker={walker}
-            headingDeg={headingDeg}
             cueCount={cueCount}
             hasActivePulse={hasActivePulse}
             routePoints={routePoints}

@@ -1,11 +1,10 @@
 import { DEFAULT_ROUTE } from '../core/data/routes';
 import { ROUTE } from '../core/routeBuilder';
 import type { Point } from '../core/types';
+import { usePlaygroundStore } from '../state/store';
 import { useRef, type MouseEvent } from 'react';
 
 export interface StageProps {
-  walker: Point;
-  headingDeg: number;
   cueCount: number;
   hasActivePulse: boolean;
   routePoints: readonly Point[];
@@ -31,9 +30,52 @@ function padCoord(n: number): string {
   return String(Math.max(0, Math.round(n))).padStart(4, '0');
 }
 
+/**
+ * The walker updates every animation frame. Keeping the subscription inside
+ * these two small components means the stage chrome, route, body diagram and
+ * controls do not re-render with it.
+ */
+function WalkerReadout() {
+  const walker = usePlaygroundStore((s) => s.walker);
+  return (
+    <>
+      X {padCoord(walker.x)} · Y {padCoord(walker.y)}
+    </>
+  );
+}
+
+function WalkerMarker({
+  cueCount,
+  hasActivePulse,
+}: {
+  cueCount: number;
+  hasActivePulse: boolean;
+}) {
+  const walker = usePlaygroundStore((s) => s.walker);
+  const headingDeg = usePlaygroundStore((s) => s.headingDeg);
+
+  return (
+    <g transform={`translate(${walker.x.toFixed(1)}, ${walker.y.toFixed(1)})`}>
+      {hasActivePulse && (
+        <circle
+          key={`stage-pulse-${cueCount}`}
+          r={14}
+          fill="none"
+          stroke="var(--signal)"
+          strokeWidth="2"
+          className="haptic-pulse-ring"
+          data-active="true"
+        />
+      )}
+      <g transform={`rotate(${headingDeg.toFixed(1)})`}>
+        <polygon points="0,-13 5,-5 -5,-5" fill="var(--signal)" />
+      </g>
+      <circle r={7.5} fill="var(--signal)" stroke="var(--surface)" strokeWidth="2" />
+    </g>
+  );
+}
+
 export function Stage({
-  walker,
-  headingDeg,
   cueCount,
   hasActivePulse,
   routePoints,
@@ -71,7 +113,7 @@ export function Stage({
       <div className="flex items-center justify-between border-b border-[var(--rule)] px-3 py-2 text-xs text-[var(--ink-muted)] font-mono-readout">
         <span>STAGE // 360×480</span>
         <span>
-          X {padCoord(walker.x)} · Y {padCoord(walker.y)}
+          <WalkerReadout />
         </span>
       </div>
       <div className="p-2 sm:p-3">
@@ -191,23 +233,7 @@ export function Stage({
               </g>
             )}
 
-            <g transform={`translate(${walker.x.toFixed(1)}, ${walker.y.toFixed(1)})`}>
-              {hasActivePulse && (
-                <circle
-                  key={`stage-pulse-${cueCount}`}
-                  r={14}
-                  fill="none"
-                  stroke="var(--signal)"
-                  strokeWidth="2"
-                  className="haptic-pulse-ring"
-                  data-active="true"
-                />
-              )}
-              <g transform={`rotate(${headingDeg.toFixed(1)})`}>
-                <polygon points="0,-13 5,-5 -5,-5" fill="var(--signal)" />
-              </g>
-              <circle r={7.5} fill="var(--signal)" stroke="var(--surface)" strokeWidth="2" />
-            </g>
+            <WalkerMarker cueCount={cueCount} hasActivePulse={hasActivePulse} />
           </svg>
           <button
             type="button"

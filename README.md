@@ -54,8 +54,8 @@ The numbers below are generated from `docs/metrics.json` by `npm run readme:metr
 | Check | Measured |
 | --- | --- |
 | Tests | 318 passing in 23 files |
-| Initial JS | 84 KB gzip |
-| Initial transfer | 89.76 KB |
+| Initial JS | 84.03 KB gzip |
+| Initial transfer | 89.79 KB |
 | Lighthouse mobile: Performance | 100 |
 | Lighthouse mobile: Accessibility | 100 |
 | Lighthouse mobile: Best Practices | 100 |

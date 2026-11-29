@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-28T14:35:24.510Z",
+  "generatedAt": "2026-11-29T02:17:44.895Z",
   "gate": {
     "steps": 21,
     "passed": 20,
@@ -12,11 +12,11 @@
     "failed": false
   },
   "build": {
-    "entryGzipKB": 83.47
+    "entryGzipKB": 83.49
   },
   "bundle": {
-    "initialJsGzipKB": 84,
-    "totalInitialTransferKB": 89.76,
+    "initialJsGzipKB": 84.03,
+    "totalInitialTransferKB": 89.79,
     "jsLimitKB": 120,
     "totalLimitKB": 200,
     "patternPickerChunk": true,
