@@ -148,6 +148,7 @@ export default function PatternEditor({
     index: number,
     dragMode: DragState['mode'],
   ) => {
+    if (dragRef.current) return;
     event.preventDefault();
     event.stopPropagation();
     const lane = event.currentTarget.closest<HTMLElement>('[data-lane]');
@@ -361,6 +362,7 @@ export default function PatternEditor({
               onPointerMove={moveDrag}
               onPointerUp={endDrag}
               onPointerCancel={endDrag}
+              onLostPointerCapture={endDrag}
             >
               {CHANNELS.map((channel) => (
                 <div
@@ -404,10 +406,10 @@ export default function PatternEditor({
                           style={{
                             backgroundColor: `color-mix(in srgb, var(--signal) ${Math.round(
                               (0.35 + event.intensity * 0.65) * 100,
-                            )}%, var(--surface-raised))`,
+                            )}%, #fff4ee)`,
                           }}
                         >
-                          <span className="pointer-events-none absolute inset-x-1 top-1 truncate font-mono-readout text-[9px] font-bold text-black">
+                          <span className="pointer-events-none absolute inset-x-1 top-1 truncate font-mono-readout text-[9px] font-bold text-[var(--signal-ink)]">
                             {event.startMs}+{event.durationMs}
                           </span>
                         </button>

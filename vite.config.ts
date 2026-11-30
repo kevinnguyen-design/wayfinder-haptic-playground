@@ -45,7 +45,9 @@ function wayfinderMeta(): Plugin {
   return {
     name: 'wayfinder-meta',
     transformIndexHtml(html) {
-      return html.replace('<!-- wayfinder:meta -->', tags);
+      return html
+        .replace(/<title>.*?<\/title>\s*/i, '')
+        .replace('<!-- wayfinder:meta -->', tags);
     },
   };
 }

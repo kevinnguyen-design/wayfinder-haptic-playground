@@ -93,7 +93,6 @@ export function RouteBuilder() {
           type="button"
           data-testid="route-play-pause"
           onClick={toggleRunning}
-          aria-pressed={!running}
           className="min-h-[44px] border border-[var(--ink)] bg-[var(--ink)] px-3 py-2 text-xs font-bold text-[var(--bg)] cursor-pointer"
         >
           {running ? 'Pause' : 'Play'}

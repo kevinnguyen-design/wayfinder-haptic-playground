@@ -53,6 +53,12 @@ export function App() {
 
   return (
     <main data-vocabulary-id={vocabularyId}>
+      <a
+        href="#vocabulary-title"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:min-h-[44px] focus:inline-flex focus:items-center focus:border focus:border-[var(--ink)] focus:bg-[var(--surface)] focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-[var(--ink)]"
+      >
+        Skip to vocabulary
+      </a>
       <Hero />
       <VocabularySection />
     </main>
