@@ -105,11 +105,13 @@ Assumptions, decisions, and suggestions not built. See `docs/brief.md`.
 - `scripts/record-demo.mjs` records a 390x844 hero clip to `docs/demo.webm` and prints an ffmpeg GIF command. ffmpeg is not on PATH on this machine, so the webm is kept and GIF conversion is skipped. The README keeps the marked GIF placeholder.
 - `scripts/check-readme.mjs`, `scripts/check-honesty.mjs`, `scripts/check-deploy.mjs` and `scripts/verify-live.mjs` are dev-only. The first three run in the gate; `verify:live` takes an explicit URL and is not called by the gate.
 - `public/robots.txt` and `public/sitemap.xml` point at `SITE_URL`. No analytics or tracking was added.
+- The stage walker is an HTML overlay above the SVG, not an SVG node. Moving an SVG group every frame re-lays-out and repaints the whole grid; translating a promoted layer costs a transform write instead. The overlay is measured against the letterboxed SVG box so the dot still lands on the drawn route, and the coordinate readout refreshes at 5 Hz rather than every frame.
 
 ## Verification gate (phase 7 additions)
 
 - Gate rows now include `readme` (headings, two marked placeholders, relative links, absolute-host allowlist, live-demo link), `honesty` (banned claims plus thesis/form-prototype wording), `deploy` (Vercel root base, required `dist` files, root-relative assets, canonical/OG/robots/sitemap and no third-party request hosts) and `readme-metrics` (README region equals `docs/metrics.json`).
 - `npm run gate` checks the committed `docs/metrics.json` and does not rewrite it; `npm run gate -- --write-metrics` refreshes it deliberately. This keeps CI from churning the README when a slower runner returns a different Lighthouse score.
+- The `lighthouse` row is the median of three runs. A single run on a shared runner swings by tens of points, and a threshold check on one sample was failing on noise rather than on the page; the thresholds (95/95/95/90) and the audited page are unchanged.
 - `npm run verify:live -- <url>` checks load, console/network hygiene, cue changes, a `#v=` share round trip against `data-pattern-id`, the OG image response and document headers. It has only been run against `vite preview`; the deployed URL has not been contacted.
 - Gate step count is now 20 required steps plus one compiler-dependent skip.
 

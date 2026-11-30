@@ -296,9 +296,12 @@ async function main() {
             label: `${el.tagName}${(el.textContent ?? '').trim().slice(0, 16)}`,
             w: Math.round(r.width),
             h: Math.round(r.height),
+            // Visually hidden helpers (the sr-only skip link) are clipped away
+            // until focused, so they are not touch targets to measure.
+            clipped: getComputedStyle(el).clipPath !== 'none',
           };
         })
-        .filter((c) => c.w > 0 && c.h > 0);
+        .filter((c) => c.w > 0 && c.h > 0 && !c.clipped);
       const small = controls.filter((c) => c.w < 44 || c.h < 44);
       return {
         scrollWidth: doc.scrollWidth,
