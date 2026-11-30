@@ -103,5 +103,6 @@ body {
   .haptic-pulse-ring[data-active='true'] {
     opacity: 0.9;
     stroke-width: 3;
+    border-width: 3px;
   }
 }

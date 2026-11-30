@@ -2,7 +2,7 @@ import { DEFAULT_ROUTE } from '../core/data/routes';
 import { ROUTE } from '../core/routeBuilder';
 import type { Point } from '../core/types';
 import { usePlaygroundStore } from '../state/store';
-import { useRef, type MouseEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 
 export interface StageProps {
   cueCount: number;
@@ -16,6 +16,8 @@ export interface StageProps {
 const { width: W, height: H } = DEFAULT_ROUTE.viewBox;
 const MINOR_STEP = 30;
 const MAJOR_STEP = 90;
+/** Coordinate readout refresh rate; the marker itself moves every frame. */
+const READOUT_HZ = 5;
 
 const MINOR_X = Array.from(
   { length: Math.floor(W / MINOR_STEP) - 1 },
@@ -34,9 +36,62 @@ function padCoord(n: number): string {
  * The walker updates every animation frame. Keeping the subscription inside
  * these two small components means the stage chrome, route, body diagram and
  * controls do not re-render with it.
+ *
+ * The readout is sampled on a timer so a coordinate change does not force a
+ * text layout every frame, and flushed immediately on a cue, a pause or a route
+ * change so it never shows a position the walker has already left.
  */
 function WalkerReadout() {
-  const walker = usePlaygroundStore((s) => s.walker);
+  const [walker, setWalker] = useState(() => usePlaygroundStore.getState().walker);
+  useEffect(() => {
+    let id: ReturnType<typeof setInterval> | null = null;
+
+    const sync = () => {
+      const next = usePlaygroundStore.getState().walker;
+      setWalker((prev) =>
+        Math.round(prev.x) === Math.round(next.x) && Math.round(prev.y) === Math.round(next.y)
+          ? prev
+          : next,
+      );
+    };
+
+    const start = () => {
+      if (id !== null || document.hidden) return;
+      id = setInterval(sync, 1000 / READOUT_HZ);
+    };
+
+    const stop = () => {
+      if (id === null) return;
+      clearInterval(id);
+      id = null;
+    };
+
+    const onVisibility = () => {
+      if (document.hidden) {
+        stop();
+      } else {
+        sync();
+        start();
+      }
+    };
+
+    start();
+    document.addEventListener('visibilitychange', onVisibility);
+    const unsubscribe = usePlaygroundStore.subscribe((state, prev) => {
+      if (
+        state.cueCount !== prev.cueCount ||
+        state.running !== prev.running ||
+        state.routePoints !== prev.routePoints
+      ) {
+        sync();
+      }
+    });
+    return () => {
+      stop();
+      unsubscribe();
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, []);
   return (
     <>
       X {padCoord(walker.x)} · Y {padCoord(walker.y)}
@@ -44,36 +99,107 @@ function WalkerReadout() {
   );
 }
 
+/**
+ * The walker lives in an HTML overlay, not inside the SVG, and is moved with a
+ * compositor transform written straight to the DOM. Moving an SVG node every
+ * frame forces the whole grid to re-lay-out and repaint; translating a promoted
+ * layer does neither, so the animation costs almost nothing on the main thread.
+ */
 function WalkerMarker({
   cueCount,
   hasActivePulse,
+  scale,
 }: {
   cueCount: number;
   hasActivePulse: boolean;
+  scale: number;
 }) {
-  const walker = usePlaygroundStore((s) => s.walker);
-  const headingDeg = usePlaygroundStore((s) => s.headingDeg);
+  const moverRef = useRef<HTMLDivElement>(null);
+  const headingRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const mover = moverRef.current;
+    const heading = headingRef.current;
+    if (!mover || !heading) return;
+    const write = (walker: Point, headingDeg: number) => {
+      mover.style.transform = `translate3d(${(walker.x * scale).toFixed(2)}px, ${(
+        walker.y * scale
+      ).toFixed(2)}px, 0)`;
+      heading.style.transform = `rotate(${headingDeg.toFixed(1)}deg)`;
+    };
+    const current = usePlaygroundStore.getState();
+    write(current.walker, current.headingDeg);
+    return usePlaygroundStore.subscribe((state, prev) => {
+      if (state.walker === prev.walker && state.headingDeg === prev.headingDeg) return;
+      write(state.walker, state.headingDeg);
+    });
+  }, [scale]);
+
+  const dot = 15 * scale;
+  const ring = 28 * scale;
+  const arrowW = 10 * scale;
+  const arrowH = 8 * scale;
+  const stroke = Math.max(1, 2 * scale);
 
   return (
-    <g transform={`translate(${walker.x.toFixed(1)}, ${walker.y.toFixed(1)})`}>
+    <div ref={moverRef} className="absolute inset-0 will-change-transform">
       {hasActivePulse && (
-        <circle
+        <span
           key={`stage-pulse-${cueCount}`}
-          r={14}
-          fill="none"
-          stroke="var(--signal)"
-          strokeWidth="2"
-          className="haptic-pulse-ring"
           data-active="true"
+          className="haptic-pulse-ring absolute rounded-full"
+          style={{
+            left: -ring / 2,
+            top: -ring / 2,
+            width: ring,
+            height: ring,
+            border: `${stroke}px solid var(--signal)`,
+          }}
         />
       )}
-      <g transform={`rotate(${headingDeg.toFixed(1)})`}>
-        <polygon points="0,-13 5,-5 -5,-5" fill="var(--signal)" />
-      </g>
-      <circle r={7.5} fill="var(--signal)" stroke="var(--surface)" strokeWidth="2" />
-    </g>
+      <div
+        ref={headingRef}
+        className="absolute left-0 top-0 h-0 w-0 will-change-transform"
+        style={{ transformOrigin: '0 0' }}
+      >
+        <span
+          aria-hidden="true"
+          className="absolute"
+          style={{
+            left: -arrowW / 2,
+            top: -13 * scale,
+            width: 0,
+            height: 0,
+            borderLeft: `${arrowW / 2}px solid transparent`,
+            borderRight: `${arrowW / 2}px solid transparent`,
+            borderBottom: `${arrowH}px solid var(--signal)`,
+          }}
+        />
+      </div>
+      <span
+        className="absolute rounded-full"
+        style={{
+          left: -dot / 2,
+          top: -dot / 2,
+          width: dot,
+          height: dot,
+          background: 'var(--signal)',
+          border: `${stroke}px solid var(--surface)`,
+        }}
+      />
+    </div>
   );
 }
+
+interface StageBox {
+  scale: number;
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+const UNMEASURED: StageBox = { scale: 0, left: 0, top: 0, width: 0, height: 0 };
 
 export function Stage({
   cueCount,
@@ -87,6 +213,39 @@ export function Stage({
   const start = routePoints[0];
   const end = routePoints.length >= 2 ? routePoints[routePoints.length - 1] : undefined;
   const svgRef = useRef<SVGSVGElement>(null);
+  const [box, setBox] = useState<StageBox>(UNMEASURED);
+
+  // The SVG is letterboxed by `max-height`, so the drawn area is not always the
+  // element box. Measure it once per resize and place the overlay on it.
+  useLayoutEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const measure = () => {
+      const rect = svg.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const scale = Math.min(rect.width / W, rect.height / H);
+      const next: StageBox = {
+        scale,
+        left: (rect.width - W * scale) / 2,
+        top: (rect.height - H * scale) / 2,
+        width: W * scale,
+        height: H * scale,
+      };
+      setBox((prev) =>
+        prev.scale === next.scale &&
+        prev.left === next.left &&
+        prev.top === next.top &&
+        prev.width === next.width &&
+        prev.height === next.height
+          ? prev
+          : next,
+      );
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(svg);
+    return () => observer.disconnect();
+  }, []);
 
   const place = (event: MouseEvent<HTMLButtonElement>) => {
     const svg = svgRef.current;
@@ -232,9 +391,25 @@ export function Stage({
                 />
               </g>
             )}
-
-            <WalkerMarker cueCount={cueCount} hasActivePulse={hasActivePulse} />
           </svg>
+          {box.scale > 0 && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute overflow-hidden"
+              style={{
+                left: box.left,
+                top: box.top,
+                width: box.width,
+                height: box.height,
+              }}
+            >
+              <WalkerMarker
+                cueCount={cueCount}
+                hasActivePulse={hasActivePulse}
+                scale={box.scale}
+              />
+            </div>
+          )}
           <button
             type="button"
             onClick={place}
@@ -245,7 +420,7 @@ export function Stage({
               }
             }}
             aria-label={`Route stage. Click or press Enter to place a waypoint. ${waypointCount} of ${ROUTE.maxPoints} placed; at least 2 needed.`}
-            className="absolute inset-0 h-full w-full cursor-crosshair border-0 bg-transparent p-0"
+            className="absolute inset-0 h-full w-full touch-manipulation cursor-crosshair border-0 bg-transparent p-0"
           />
         </div>
         {routeMode === 'custom' && routePoints.length < 2 && (
