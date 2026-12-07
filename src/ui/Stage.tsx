@@ -1,8 +1,15 @@
 import { DEFAULT_ROUTE } from '../core/data/routes';
-import { ROUTE } from '../core/routeBuilder';
+import { clampStagePoint, ROUTE } from '../core/routeBuilder';
 import type { Point } from '../core/types';
 import { usePlaygroundStore } from '../state/store';
-import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
 
 export interface StageProps {
   cueCount: number;
@@ -18,6 +25,13 @@ const MINOR_STEP = 30;
 const MAJOR_STEP = 90;
 /** Coordinate readout refresh rate; the marker itself moves every frame. */
 const READOUT_HZ = 5;
+const KEY_STEP = 40;
+const KEY_DELTAS: Record<string, Point> = {
+  ArrowUp: { x: 0, y: -KEY_STEP },
+  ArrowRight: { x: KEY_STEP, y: 0 },
+  ArrowDown: { x: 0, y: KEY_STEP },
+  ArrowLeft: { x: -KEY_STEP, y: 0 },
+};
 
 const MINOR_X = Array.from(
   { length: Math.floor(W / MINOR_STEP) - 1 },
@@ -214,6 +228,8 @@ export function Stage({
   const end = routePoints.length >= 2 ? routePoints[routePoints.length - 1] : undefined;
   const svgRef = useRef<SVGSVGElement>(null);
   const [box, setBox] = useState<StageBox>(UNMEASURED);
+  const [pendingPoint, setPendingPoint] = useState<Point | null>(null);
+  const [announcement, setAnnouncement] = useState('');
 
   // The SVG is letterboxed by `max-height`, so the drawn area is not always the
   // element box. Measure it once per resize and place the overlay on it.
@@ -247,19 +263,65 @@ export function Stage({
     return () => observer.disconnect();
   }, []);
 
-  const place = (event: MouseEvent<HTMLButtonElement>) => {
-    const svg = svgRef.current;
-    if (!svg) return;
-    const rect = svg.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) return;
-    const x = ((event.clientX - rect.left) / rect.width) * W;
-    const y = ((event.clientY - rect.top) / rect.height) * H;
-    onPlaceWaypoint({ x, y });
+  const commitPoint = (point: Point) => {
+    const isFirst = routeMode === 'demo' || routePoints.length === 0;
+    const canPlace = isFirst || routePoints.length < ROUTE.maxPoints;
+    onPlaceWaypoint(point);
+    setPendingPoint(null);
+    if (canPlace) {
+      setAnnouncement(`Waypoint ${isFirst ? 1 : routePoints.length + 1} placed`);
+    }
   };
 
-  const placeFromKeyboard = () => {
-    // Keyboard equivalent: drop a waypoint in the middle of the stage.
-    onPlaceWaypoint({ x: W / 2, y: H / 2 });
+  const place = (event: ReactPointerEvent<SVGSVGElement>) => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const ctm = svg.getScreenCTM();
+    if (!ctm) return;
+    let point: DOMPoint;
+    try {
+      point = new DOMPoint(event.clientX, event.clientY).matrixTransform(ctm.inverse());
+    } catch {
+      return;
+    }
+    if (
+      !Number.isFinite(point.x) ||
+      !Number.isFinite(point.y) ||
+      point.x < 0 ||
+      point.x > W ||
+      point.y < 0 ||
+      point.y > H
+    ) {
+      return;
+    }
+    commitPoint({ x: point.x, y: point.y });
+  };
+
+  const movePending = (key: string): boolean => {
+    const delta = KEY_DELTAS[key];
+    if (!delta) return false;
+    const base =
+      pendingPoint ??
+      (routeMode === 'demo' || routePoints.length === 0
+        ? { x: W / 2, y: H / 2 }
+        : (routePoints[routePoints.length - 1] ?? { x: W / 2, y: H / 2 }));
+    setPendingPoint(
+      clampStagePoint({
+        x: base.x + delta.x,
+        y: base.y + delta.y,
+      }),
+    );
+    return true;
+  };
+
+  const handleStageKeyDown = (event: ReactKeyboardEvent<HTMLElement>) => {
+    if (event.key === 'Enter') {
+      if (!pendingPoint) return;
+      event.preventDefault();
+      commitPoint(pendingPoint);
+      return;
+    }
+    if (movePending(event.key)) event.preventDefault();
   };
 
   return (
@@ -269,6 +331,9 @@ export function Stage({
       data-route-mode={routeMode}
       className="border border-[var(--rule)] bg-[var(--surface)]"
     >
+      <p className="sr-only" aria-live="polite" data-testid="stage-announcer">
+        {announcement}
+      </p>
       <div className="flex items-center justify-between border-b border-[var(--rule)] px-3 py-2 text-xs text-[var(--ink-muted)] font-mono-readout">
         <span>STAGE // 360×480</span>
         <span>
@@ -276,13 +341,20 @@ export function Stage({
         </span>
       </div>
       <div className="p-2 sm:p-3">
-        <div className="relative mx-auto w-full">
+        <div
+          role="application"
+          tabIndex={0}
+          onKeyDown={handleStageKeyDown}
+          aria-label={`Route stage. Click or tap to place a waypoint. Arrow keys move a pending waypoint; Enter places it. ${waypointCount} of ${ROUTE.maxPoints} placed; at least 2 needed.`}
+          className="relative mx-auto w-full touch-none"
+        >
           <svg
             ref={svgRef}
             viewBox={`0 0 ${W} ${H}`}
             role="img"
+            onPointerUp={place}
             aria-label="Route simulation stage showing a pedestrian dot moving along a grid path"
-            className="mx-auto block h-auto w-full max-h-[360px] sm:max-h-[420px]"
+            className="mx-auto block h-auto w-full max-h-[360px] touch-none cursor-crosshair sm:max-h-[420px]"
           >
             <g stroke="var(--grid-line)" strokeWidth="1">
               {MINOR_X.map((x) => (
@@ -307,6 +379,21 @@ export function Stage({
               ))}
             </g>
 
+            {pendingPoint && (
+              <circle
+                aria-hidden="true"
+                data-testid="stage-pending"
+                cx={pendingPoint.x}
+                cy={pendingPoint.y}
+                r={6}
+                fill="var(--signal-fill)"
+                stroke="var(--signal)"
+                strokeWidth={2}
+                strokeDasharray="3 3"
+                pointerEvents="none"
+              />
+            )}
+
             {routePoints.length >= 2 && (
               <polyline
                 points={polyline}
@@ -324,6 +411,10 @@ export function Stage({
               return (
                 <circle
                   key={`wp-${idx}`}
+                  data-testid="waypoint-marker"
+                  data-waypoint-index={idx}
+                  data-waypoint-x={pt.x}
+                  data-waypoint-y={pt.y}
                   cx={pt.x}
                   cy={pt.y}
                   r={3.5}
@@ -355,7 +446,16 @@ export function Stage({
                 >
                   START
                 </text>
-                <circle r={5} fill="var(--surface)" stroke="var(--ink)" strokeWidth="2" />
+                <circle
+                  data-testid="waypoint-marker"
+                  data-waypoint-index={0}
+                  data-waypoint-x={start.x}
+                  data-waypoint-y={start.y}
+                  r={5}
+                  fill="var(--surface)"
+                  stroke="var(--ink)"
+                  strokeWidth="2"
+                />
               </g>
             )}
 
@@ -381,6 +481,10 @@ export function Stage({
                   ARRIVE
                 </text>
                 <rect
+                  data-testid="waypoint-marker"
+                  data-waypoint-index={routePoints.length - 1}
+                  data-waypoint-x={end.x}
+                  data-waypoint-y={end.y}
                   x={-5}
                   y={-5}
                   width={10}
@@ -410,18 +514,6 @@ export function Stage({
               />
             </div>
           )}
-          <button
-            type="button"
-            onClick={place}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter' || event.key === ' ') {
-                event.preventDefault();
-                placeFromKeyboard();
-              }
-            }}
-            aria-label={`Route stage. Click or press Enter to place a waypoint. ${waypointCount} of ${ROUTE.maxPoints} placed; at least 2 needed.`}
-            className="absolute inset-0 h-full w-full touch-manipulation cursor-crosshair border-0 bg-transparent p-0"
-          />
         </div>
         {routeMode === 'custom' && routePoints.length < 2 && (
           <p

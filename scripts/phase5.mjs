@@ -203,12 +203,105 @@ async function clearRoute(page) {
   );
 }
 
+async function stageScreenPoint(page, x, y) {
+  return page.evaluate(
+    ([vx, vy]) => {
+      const svg = document.querySelector('[data-testid="stage"] svg');
+      if (!(svg instanceof SVGSVGElement)) throw new Error('stage svg missing');
+      const ctm = svg.getScreenCTM();
+      if (!ctm) throw new Error('stage svg has no screen CTM');
+      const point = new DOMPoint(vx, vy).matrixTransform(ctm);
+      return { x: point.x, y: point.y };
+    },
+    [x, y],
+  );
+}
+
+async function waypointCentre(page, index) {
+  return page.evaluate((idx) => {
+    const marker = document.querySelector(
+      `[data-testid="waypoint-marker"][data-waypoint-index="${idx}"]`,
+    );
+    if (!marker) throw new Error(`waypoint marker ${idx} missing`);
+    const rect = marker.getBoundingClientRect();
+    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+  }, index);
+}
+
+async function waypointViewBoxCentre(page, index) {
+  return page.evaluate((idx) => {
+    const svg = document.querySelector('[data-testid="stage"] svg');
+    const marker = document.querySelector(
+      `[data-testid="waypoint-marker"][data-waypoint-index="${idx}"]`,
+    );
+    if (!(svg instanceof SVGSVGElement) || !marker) {
+      throw new Error(`waypoint marker ${idx} missing`);
+    }
+    const ctm = svg.getScreenCTM();
+    if (!ctm) throw new Error('stage svg has no screen CTM');
+    const rect = marker.getBoundingClientRect();
+    const point = new DOMPoint(
+      rect.left + rect.width / 2,
+      rect.top + rect.height / 2,
+    ).matrixTransform(ctm.inverse());
+    return { x: point.x, y: point.y };
+  }, index);
+}
+
+async function waitForWaypointCount(page, count) {
+  await page.waitForFunction(
+    (want) =>
+      document.querySelector('[data-testid="route-builder"]')?.getAttribute('data-waypoints') ===
+      String(want),
+    count,
+    { timeout: 3000 },
+  );
+}
+
+async function stageMarginPoint(page) {
+  return page.evaluate(() => {
+    const svg = document.querySelector('[data-testid="stage"] svg');
+    if (!(svg instanceof SVGSVGElement)) throw new Error('stage svg missing');
+    const ctm = svg.getScreenCTM();
+    if (!ctm) throw new Error('stage svg has no screen CTM');
+    const rect = svg.getBoundingClientRect();
+    const topLeft = new DOMPoint(0, 0).matrixTransform(ctm);
+    const bottomRight = new DOMPoint(360, 480).matrixTransform(ctm);
+    const gaps = [
+      {
+        name: 'left',
+        gap: topLeft.x - rect.left,
+        x: rect.left + (topLeft.x - rect.left) / 2,
+        y: (topLeft.y + bottomRight.y) / 2,
+      },
+      {
+        name: 'right',
+        gap: rect.right - bottomRight.x,
+        x: rect.right - (rect.right - bottomRight.x) / 2,
+        y: (topLeft.y + bottomRight.y) / 2,
+      },
+      {
+        name: 'top',
+        gap: topLeft.y - rect.top,
+        x: (topLeft.x + bottomRight.x) / 2,
+        y: rect.top + (topLeft.y - rect.top) / 2,
+      },
+      {
+        name: 'bottom',
+        gap: rect.bottom - bottomRight.y,
+        x: (topLeft.x + bottomRight.x) / 2,
+        y: rect.bottom - (rect.bottom - bottomRight.y) / 2,
+      },
+    ].sort((a, b) => b.gap - a.gap);
+    return gaps[0];
+  });
+}
+
 async function placeWaypoint(page, fx, fy, expectCount) {
   const svg = page.locator('[data-testid="stage"] svg');
   await svg.scrollIntoViewIfNeeded();
-  const box = await svg.boundingBox();
-  if (!box) throw new Error('stage svg has no box');
-  await page.mouse.click(box.x + box.width * fx, box.y + box.height * fy);
+  const point = await stageScreenPoint(page, fx * 360, fy * 480);
+  await page.mouse.click(point.x, point.y);
   if (expectCount !== undefined) {
     await page.waitForFunction(
       (want) =>
@@ -705,6 +798,223 @@ async function main() {
             randomCount >= 5 &&
             randomCount <= 8,
           `12 accepted, 13th=${still} (${notice.slice(0, 28)}), clear=${cleared}, random repeat=${first === second}, points=${randomCount}`,
+        );
+      } finally {
+        await context.close();
+      }
+    });
+
+    const pointerViewports = [
+      { width: 390, height: 844 },
+      { width: 768, height: 1024 },
+      { width: 1280, height: 720 },
+      { width: 1920, height: 400 },
+    ];
+    const pointerFractions = [
+      [0.15, 0.2],
+      [0.5, 0.2],
+      [0.85, 0.2],
+      [0.15, 0.5],
+      [0.5, 0.5],
+      [0.85, 0.5],
+      [0.15, 0.8],
+      [0.5, 0.8],
+      [0.85, 0.8],
+    ];
+    for (const viewport of pointerViewports) {
+      await runScenario(`stage-pointer-${viewport.width}x${viewport.height}`, async () => {
+        const { context, page } = await openPage(browser, BASE, {
+          viewport: { width: viewport.width, height: viewport.height },
+        });
+        try {
+          await setRunning(page, false);
+          await clearRoute(page);
+          const errors = [];
+          for (let index = 0; index < pointerFractions.length; index++) {
+            await page.locator('[data-testid="stage"] svg').scrollIntoViewIfNeeded();
+            const [fx, fy] = pointerFractions[index];
+            const click = await stageScreenPoint(page, fx * 360, fy * 480);
+            await page.mouse.click(click.x, click.y);
+            await waitForWaypointCount(page, index + 1);
+            await page.waitForSelector(
+              `[data-testid="waypoint-marker"][data-waypoint-index="${index}"]`,
+              { state: 'visible' },
+            );
+            const centre = await waypointCentre(page, index);
+            errors.push(Math.hypot(centre.x - click.x, centre.y - click.y));
+          }
+          const worst = Math.max(...errors);
+          record(
+            `stage-pointer-${viewport.width}x${viewport.height}`,
+            worst <= 3,
+            `max error=${worst.toFixed(2)}px; ${errors.map((e) => e.toFixed(1)).join(',')}`,
+          );
+        } finally {
+          await context.close();
+        }
+      });
+    }
+
+    await runScenario('stage-letterbox-reject', async () => {
+      const { context, page } = await openPage(browser, BASE, {
+        viewport: { width: 1920, height: 400 },
+      });
+      try {
+        await setRunning(page, false);
+        await clearRoute(page);
+        await page.locator('[data-testid="stage"] svg').scrollIntoViewIfNeeded();
+        const margin = await stageMarginPoint(page);
+        if (margin.gap < 8) throw new Error(`no letterbox margin: ${margin.gap.toFixed(1)}px`);
+        await page.mouse.click(margin.x, margin.y);
+        await page.waitForTimeout(150);
+        const count = await page.getAttribute(
+          '[data-testid="route-builder"]',
+          'data-waypoints',
+        );
+        record(
+          'stage-letterbox-reject',
+          count === '0',
+          `${margin.name} margin=${margin.gap.toFixed(1)}px, waypoints=${count}`,
+        );
+      } finally {
+        await context.close();
+      }
+    });
+
+    await runScenario('stage-child-target', async () => {
+      const { context, page } = await openPage(browser, BASE, {
+        viewport: { width: 768, height: 1024 },
+      });
+      try {
+        await setRunning(page, false);
+        await clearRoute(page);
+        await placeWaypoint(page, 0.3, 0.3, 1);
+        const marker = page.locator(
+          '[data-testid="waypoint-marker"][data-waypoint-index="0"]',
+        );
+        const box = await marker.boundingBox();
+        if (!box) throw new Error('existing marker has no box');
+        const click = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+        await page.mouse.click(click.x, click.y);
+        await waitForWaypointCount(page, 2);
+        const centre = await waypointCentre(page, 1);
+        const error = Math.hypot(centre.x - click.x, centre.y - click.y);
+        record(
+          'stage-child-target',
+          error <= 3,
+          `child target centre error=${error.toFixed(2)}px`,
+        );
+      } finally {
+        await context.close();
+      }
+    });
+
+    await runScenario('stage-resize', async () => {
+      const { context, page } = await openPage(browser, BASE, {
+        viewport: { width: 390, height: 844 },
+      });
+      try {
+        await setRunning(page, false);
+        await clearRoute(page);
+        await placeWaypoint(page, 0.25, 0.25, 1);
+        await placeWaypoint(page, 0.75, 0.75, 2);
+        const before = [
+          await waypointViewBoxCentre(page, 0),
+          await waypointViewBoxCentre(page, 1),
+        ];
+        await page.setViewportSize({ width: 1280, height: 720 });
+        await page.waitForTimeout(150);
+        const after = [
+          await waypointViewBoxCentre(page, 0),
+          await waypointViewBoxCentre(page, 1),
+        ];
+        const drift = Math.max(
+          ...before.flatMap((point, index) => [
+            Math.abs(point.x - after[index].x),
+            Math.abs(point.y - after[index].y),
+          ]),
+        );
+        await page.locator('[data-testid="stage"] svg').scrollIntoViewIfNeeded();
+        const click = await stageScreenPoint(page, 300, 120);
+        await page.mouse.click(click.x, click.y);
+        await waitForWaypointCount(page, 3);
+        const centre = await waypointCentre(page, 2);
+        const error = Math.hypot(centre.x - click.x, centre.y - click.y);
+        record(
+          'stage-resize',
+          drift <= 0.75 && error <= 3,
+          `stored drift=${drift.toFixed(2)} units, new click error=${error.toFixed(2)}px`,
+        );
+      } finally {
+        await context.close();
+      }
+    });
+
+    await runScenario('stage-touch', async () => {
+      const { context, page } = await openPage(browser, BASE, {
+        viewport: { width: 390, height: 844 },
+        hasTouch: true,
+      });
+      try {
+        await setRunning(page, false);
+        await clearRoute(page);
+        await page.locator('[data-testid="stage"] svg').scrollIntoViewIfNeeded();
+        const tap = await stageScreenPoint(page, 150, 300);
+        await page.touchscreen.tap(tap.x, tap.y);
+        await waitForWaypointCount(page, 1);
+        const centre = await waypointCentre(page, 0);
+        const error = Math.hypot(centre.x - tap.x, centre.y - tap.y);
+        record('stage-touch', error <= 3, `tap error=${error.toFixed(2)}px`);
+      } finally {
+        await context.close();
+      }
+    });
+
+    await runScenario('stage-keyboard', async () => {
+      const { context, page } = await openPage(browser, BASE, {
+        viewport: { width: 390, height: 844 },
+      });
+      try {
+        await setRunning(page, false);
+        await clearRoute(page);
+        const stageInput = page.locator('[data-testid="stage"] [role="application"]');
+        await stageInput.focus();
+        const keys = [
+          'ArrowUp',
+          'Enter',
+          'ArrowRight',
+          'Enter',
+          'ArrowDown',
+          'Enter',
+          'ArrowLeft',
+          'Enter',
+        ];
+        let placed = 0;
+        for (const key of keys) {
+          await page.keyboard.press(key);
+          if (key === 'Enter') {
+            placed++;
+            await waitForWaypointCount(page, placed);
+          }
+        }
+        const centres = [];
+        for (let index = 0; index < placed; index++) {
+          centres.push(await waypointViewBoxCentre(page, index));
+        }
+        const unique = new Set(centres.map((point) => `${point.x},${point.y}`)).size;
+        const announcement = (await page.textContent('[data-testid="stage-announcer"]')) ?? '';
+        const observed = observeCues(page, 25_000);
+        await setRunning(page, true);
+        const seen = await observed;
+        record(
+          'stage-keyboard',
+          placed === 4 &&
+            unique === 4 &&
+            announcement.includes('Waypoint 4 placed') &&
+            seen[0] === 'start' &&
+            seen.some((cue) => cue.startsWith('turn-')) &&
+            seen.at(-1) === 'arrive',
+          `placed=${placed}, unique=${unique}, announce="${announcement}", cues=${seen.join(' → ') || 'none'}`,
         );
       } finally {
         await context.close();
