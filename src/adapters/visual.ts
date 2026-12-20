@@ -1,4 +1,5 @@
 import type { HapticAdapter } from './bus';
+import { CHANNELS } from '../core/channels';
 import type { ChannelId, Pattern, Shape } from '../core/types';
 
 export interface ChannelPulse {
@@ -11,18 +12,21 @@ export interface ChannelPulse {
 
 export type VisualChannelState = Record<ChannelId, ChannelPulse>;
 
-const CH_IDS: readonly ChannelId[] = ['insole-l', 'insole-r', 'armband'];
+function emptyPulse(): ChannelPulse {
+  return { active: false, intensity: 0, durationMs: 0, shape: 'flat', seq: 0 };
+}
 
 export function initialVisualState(): VisualChannelState {
-  return {
-    'insole-l': { active: false, intensity: 0, durationMs: 0, shape: 'flat', seq: 0 },
-    'insole-r': { active: false, intensity: 0, durationMs: 0, shape: 'flat', seq: 0 },
-    armband: { active: false, intensity: 0, durationMs: 0, shape: 'flat', seq: 0 },
-  };
+  return Object.fromEntries(
+    CHANNELS.map((channel) => [channel.id, emptyPulse()]),
+  ) as VisualChannelState;
 }
 
 export function samplePatternAt(pattern: Pattern, elapsedMs: number): Record<ChannelId, number> {
-  const out: Record<ChannelId, number> = { 'insole-l': 0, 'insole-r': 0, armband: 0 };
+  const out = Object.fromEntries(CHANNELS.map((channel) => [channel.id, 0])) as Record<
+    ChannelId,
+    number
+  >;
   for (const ev of pattern.events) {
     if (elapsedMs < ev.startMs || elapsedMs >= ev.startMs + ev.durationMs) continue;
     const progress = (elapsedMs - ev.startMs) / ev.durationMs;
@@ -45,16 +49,16 @@ export function createVisualAdapter(onChange: (state: VisualChannelState) => voi
   }
 
   function emit() {
-    onChange({
-      'insole-l': { ...state['insole-l'] },
-      'insole-r': { ...state['insole-r'] },
-      armband: { ...state.armband },
-    });
+    onChange(
+      Object.fromEntries(
+        CHANNELS.map((channel) => [channel.id, { ...state[channel.id] }]),
+      ) as VisualChannelState,
+    );
   }
 
   function resetState() {
     const next = initialVisualState();
-    for (const id of CH_IDS) next[id].seq = state[id].seq;
+    for (const channel of CHANNELS) next[channel.id].seq = state[channel.id].seq;
     state = next;
   }
 

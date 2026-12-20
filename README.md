@@ -29,7 +29,7 @@ The Vibration API is only a bonus. It works on Chromium on Android, it is on/off
 
 ## From web to hardware
 
-**Copy as firmware** in the export dialog emits Arduino C++ for a XIAO nRF52840 driving a DRV2605L over I2C. Realtime mode writes an amplitude per event; effects mode maps to a small ROM set. Channel changes go through a stub for your own multiplexer, and ramp or effect lines carry explicit review notes where the datasheet should decide the waveform. Read it before flashing; it is a starting point, not a tuned driver.
+**Copy as firmware** in the export dialog emits Arduino C++ for a XIAO nRF52840 driving a DRV2605L over I2C. Realtime mode writes an amplitude per event; effects mode maps to a small ROM set. Channel changes go through a stub for your own multiplexer, and ramp or effect lines carry explicit review notes where the datasheet should decide the waveform. Read it before flashing; it is a starting point, not a tuned driver. CI compiles every generated sketch against stub Arduino headers, which catches C++ syntax errors but does not prove hardware behaviour.
 
 <!-- TODO: board photo or video -->
 _Replace this placeholder with a photo or short video of the XIAO nRF52840 and DRV2605L prototype._
@@ -53,9 +53,9 @@ The numbers below are generated from `docs/metrics.json` by `npm run readme:metr
 <!-- metrics:start -->
 | Check | Measured |
 | --- | --- |
-| Tests | 318 passing in 23 files |
-| Initial JS | 84.82 KB gzip |
-| Initial transfer | 91.33 KB |
+| Tests | 320 passing in 23 files |
+| Initial JS | 85.15 KB gzip |
+| Initial transfer | 91.14 KB |
 | Lighthouse mobile: Performance | 100 |
 | Lighthouse mobile: Accessibility | 100 |
 | Lighthouse mobile: Best Practices | 100 |

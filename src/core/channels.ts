@@ -1,7 +1,9 @@
 import type { Channel, ChannelId } from './types';
 
 // Assumption (brief 4.1): two insole units plus one armband. If the real hardware
-// differs, change this list and the body diagram only.
+// differs, change this list first. Visual state derives from it automatically;
+// update the body-diagram coordinates, audio mapping and firmware channel enum
+// alongside it.
 export const CHANNELS: readonly Channel[] = [
   { id: 'insole-l', label: 'Left insole', device: 'insole', side: 'left' },
   { id: 'insole-r', label: 'Right insole', device: 'insole', side: 'right' },

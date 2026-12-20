@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createVisualAdapter, initialVisualState, samplePatternAt } from './visual';
+import { CHANNELS } from '../core/channels';
 import { PATTERNS } from '../core/data/patterns';
 
 const pat = (id: string) => {
@@ -7,6 +8,37 @@ const pat = (id: string) => {
   if (!p) throw new Error(`missing ${id}`);
   return p;
 };
+
+describe('channel contract', () => {
+  it('initialises visual state for every CHANNELS entry', () => {
+    const state = initialVisualState();
+    expect(Object.keys(state).sort()).toEqual(CHANNELS.map((channel) => channel.id).sort());
+    for (const channel of CHANNELS) {
+      expect(state[channel.id]).toEqual({
+        active: false,
+        intensity: 0,
+        durationMs: 0,
+        shape: 'flat',
+        seq: 0,
+      });
+    }
+  });
+
+  it('samples an event on every CHANNELS entry', () => {
+    for (const channel of CHANNELS) {
+      const pattern = {
+        id: `sample-${channel.id}`,
+        name: 'Sample',
+        description: 'Sample',
+        builtin: false,
+        events: [{ channel: channel.id, startMs: 0, durationMs: 100, intensity: 0.5 }],
+      };
+      const sample = samplePatternAt(pattern, 0);
+      expect(Object.keys(sample).sort()).toEqual(CHANNELS.map((entry) => entry.id).sort());
+      expect(sample[channel.id]).toBe(0.5);
+    }
+  });
+});
 
 describe('samplePatternAt', () => {
   it('samples flat intensity inside event window and zero outside', () => {

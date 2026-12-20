@@ -3,3 +3,11 @@ dist
 *.local
 .DS_Store
 coverage
+
+# Local agent/tooling directories; only .github/workflows is intentional
+.codex/
+.gemini/
+.impeccable/
+.github/agents/
+.github/hooks/
+.github/skills/
