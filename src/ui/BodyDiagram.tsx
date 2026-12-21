@@ -19,14 +19,14 @@ export function BodyDiagram({ channels }: BodyDiagramProps) {
   return (
     <div
       data-testid="body-diagram"
-      className="border border-[var(--rule)] bg-[var(--surface)] flex flex-col justify-between"
+      className="flex flex-1 flex-col justify-between border border-[var(--rule)] bg-[var(--surface)]"
     >
       <div className="flex items-center justify-between border-b border-[var(--rule)] px-3 py-2 text-xs text-[var(--ink-muted)] font-mono-readout">
         <span>BODY OUTPUT // 3 CHANNELS</span>
         <span>FRONT VIEW</span>
       </div>
 
-      <div className="px-3 py-4 flex items-center justify-center">
+      <div className="flex flex-1 items-center justify-center px-3 py-4">
         <svg
           viewBox="0 0 220 232"
           role="img"

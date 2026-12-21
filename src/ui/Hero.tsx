@@ -2,12 +2,16 @@ import { COPY } from '../config';
 import { formatCueCaption, formatPatternReadout } from '../core/cues';
 import { usePlaygroundStore } from '../state/store';
 import { BodyDiagram } from './BodyDiagram';
+import { PulseTape } from './PulseTape';
 import { RouteBuilder } from './RouteBuilder';
 import { Stage } from './Stage';
 
 export function Hero() {
   const activeCue = usePlaygroundStore((s) => s.activeCue);
   const activePattern = usePlaygroundStore((s) => s.activePattern);
+  const replaySeq = usePlaygroundStore((s) =>
+    s.lastPlayed?.cue === s.activeCue ? s.lastPlayed.seq : 0,
+  );
   const cueCount = usePlaygroundStore((s) => s.cueCount);
   const channels = usePlaygroundStore((s) => s.channels);
   const muted = usePlaygroundStore((s) => s.muted);
@@ -20,25 +24,29 @@ export function Hero() {
 
   const hasActivePulse =
     channels['insole-l'].active || channels['insole-r'].active || channels.armband.active;
+  const pulseSeq = Object.values(channels).reduce((total, channel) => total + channel.seq, 0);
 
   return (
-    <section aria-labelledby="hero-title" className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
-      <header className="border-b border-[var(--rule)] pb-4">
-        <p className="text-xs tracking-wider text-[var(--ink-muted)] font-mono-readout">
-          WAYFINDER // HAPTIC NAVIGATION THESIS
-        </p>
-        <h1 id="hero-title" className="mt-1.5 text-2xl font-bold tracking-tight sm:text-4xl">
+    <section
+      aria-labelledby="hero-title"
+      className="mx-auto max-w-5xl px-4 pb-8 pt-6 sm:px-6 sm:pb-10 sm:pt-8"
+    >
+      <header className="border-b border-[var(--rule)] pb-5 sm:pb-6">
+        <h1
+          id="hero-title"
+          className="font-display text-display font-bold text-[var(--ink)]"
+        >
           {COPY.promise}
         </h1>
-        <p className="mt-2 max-w-2xl text-sm text-[var(--ink-muted)] sm:text-base">
+        <p className="mt-2.5 max-w-[62ch] text-base leading-relaxed text-[var(--ink-muted)] sm:text-lg">
           {COPY.subtitle}
         </p>
       </header>
 
-      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
+      <div className="mt-5 grid grid-cols-1 gap-4 sm:mt-6 lg:grid-cols-12 lg:gap-5">
         <div className="lg:col-span-7">
           <Stage
-            cueCount={cueCount}
+            pulseSeq={pulseSeq}
             hasActivePulse={hasActivePulse}
             routePoints={routePoints}
             waypointCount={routeMode === 'custom' ? routePoints.length : 0}
@@ -49,29 +57,35 @@ export function Hero() {
             <RouteBuilder />
           </div>
         </div>
-        <div className="lg:col-span-5 flex flex-col gap-4">
+        <div className="flex flex-col gap-4 lg:col-span-5">
           <BodyDiagram channels={channels} />
 
           <div
             aria-live="polite"
             aria-atomic="true"
-            className="border border-[var(--rule)] bg-[var(--surface)] p-3"
+            className="border border-[var(--rule)] bg-[var(--surface)] p-4"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="border border-[var(--rule)] bg-[var(--surface-raised)] px-2 py-0.5 text-xs font-bold uppercase font-mono-readout">
+              <span className="border border-[var(--rule)] bg-[var(--surface-raised)] px-2 py-0.5 font-mono-readout text-xs font-bold uppercase">
                 {activeCue}
               </span>
-              <span className="text-xs text-[var(--ink-muted)] font-mono-readout">
+              <span className="font-mono-readout text-xs text-[var(--ink-muted)]">
                 {formatPatternReadout(activePattern)}
               </span>
             </div>
             <p
               data-testid="caption"
               data-cue={activeCue}
-              className="mt-2 text-sm font-medium text-[var(--ink)]"
+              className="mt-2.5 text-base font-medium leading-snug text-[var(--ink)]"
             >
               {formatCueCaption(activeCue, activePattern)}
             </p>
+            <PulseTape
+              key={`${activeCue}-${cueCount}-${replaySeq}`}
+              pattern={activePattern}
+              active
+              className="mt-3"
+            />
           </div>
 
           <div className="flex flex-wrap items-stretch gap-3">
@@ -79,7 +93,7 @@ export function Hero() {
               type="button"
               onClick={toggleSound}
               aria-pressed={!muted}
-              className="flex min-h-[44px] flex-1 items-center justify-between gap-3 border border-[var(--ink)] px-4 py-2.5 text-sm font-bold transition-colors cursor-pointer"
+              className="flex min-h-[48px] flex-1 basis-56 items-center justify-between gap-3 border border-[var(--ink)] px-4 py-3 text-sm font-bold cursor-pointer"
               style={{
                 backgroundColor: muted ? 'var(--signal)' : 'var(--ink)',
                 color: muted ? 'var(--signal-ink)' : 'var(--bg)',
@@ -118,7 +132,7 @@ export function Hero() {
             <button
               type="button"
               onClick={toggleRunning}
-              className="min-h-[44px] min-w-[96px] border border-[var(--rule)] bg-[var(--surface)] px-4 py-2.5 text-sm font-medium text-[var(--ink)] cursor-pointer"
+              className="min-h-[48px] min-w-[96px] border border-[var(--rule)] bg-[var(--surface)] px-4 py-3 text-sm font-medium text-[var(--ink)] cursor-pointer hover:border-[var(--ink)]"
             >
               {running ? 'Pause' : 'Resume'}
             </button>

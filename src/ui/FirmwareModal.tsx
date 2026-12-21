@@ -96,10 +96,10 @@ export default function FirmwareModal({ vocabulary, onClose }: FirmwareModalProp
       <div className="flex max-h-[88dvh] flex-col">
         <header className="flex items-start justify-between gap-3 border-b border-[var(--rule)] px-4 py-3">
           <div>
-            <p className="font-mono-readout text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
-              Firmware export // XIAO nRF52840 + DRV2605L
-            </p>
-            <h2 id="firmware-title" className="mt-0.5 text-lg font-bold">
+            <h2
+              id="firmware-title"
+              className="font-display text-[1.375rem] font-bold leading-none"
+            >
               Copy as firmware
             </h2>
           </div>
@@ -115,7 +115,7 @@ export default function FirmwareModal({ vocabulary, onClose }: FirmwareModalProp
         </header>
 
         <div className="overflow-y-auto px-4 py-4">
-          <p className="text-sm text-[var(--ink-muted)]">
+          <p className="text-sm leading-relaxed text-[var(--ink-muted)]">
             Arduino C++ for a XIAO nRF52840 with a DRV2605L, generated from this vocabulary.
             Review before flashing; the generator cannot test hardware.
           </p>
@@ -173,7 +173,7 @@ export default function FirmwareModal({ vocabulary, onClose }: FirmwareModalProp
             <p
               role="alert"
               data-testid="firmware-error"
-              className="mt-3 border-l-2 border-[var(--signal)] bg-[var(--signal-fill)] px-2 py-1 text-xs font-medium text-[var(--signal-text)]"
+              className="mt-3 border border-[var(--signal)] bg-[var(--signal-fill)] px-2 py-1 text-xs font-medium text-[var(--signal-text)]"
             >
               {generated.error}
             </p>

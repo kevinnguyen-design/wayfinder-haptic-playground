@@ -12,7 +12,8 @@ import {
 } from 'react';
 
 export interface StageProps {
-  cueCount: number;
+  /** Sum of channel sequence numbers; changes whenever any channel fires a new event. */
+  pulseSeq: number;
   hasActivePulse: boolean;
   routePoints: readonly Point[];
   waypointCount: number;
@@ -120,11 +121,11 @@ function WalkerReadout() {
  * layer does neither, so the animation costs almost nothing on the main thread.
  */
 function WalkerMarker({
-  cueCount,
+  pulseSeq,
   hasActivePulse,
   scale,
 }: {
-  cueCount: number;
+  pulseSeq: number;
   hasActivePulse: boolean;
   scale: number;
 }) {
@@ -159,7 +160,7 @@ function WalkerMarker({
     <div ref={moverRef} className="absolute inset-0 will-change-transform">
       {hasActivePulse && (
         <span
-          key={`stage-pulse-${cueCount}`}
+          key={`stage-pulse-${pulseSeq}`}
           data-active="true"
           className="haptic-pulse-ring absolute rounded-full"
           style={{
@@ -216,7 +217,7 @@ interface StageBox {
 const UNMEASURED: StageBox = { scale: 0, left: 0, top: 0, width: 0, height: 0 };
 
 export function Stage({
-  cueCount,
+  pulseSeq,
   hasActivePulse,
   routePoints,
   waypointCount,
@@ -508,7 +509,7 @@ export function Stage({
               }}
             >
               <WalkerMarker
-                cueCount={cueCount}
+                pulseSeq={pulseSeq}
                 hasActivePulse={hasActivePulse}
                 scale={box.scale}
               />

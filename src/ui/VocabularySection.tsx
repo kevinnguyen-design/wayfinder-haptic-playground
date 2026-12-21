@@ -47,6 +47,9 @@ export function VocabularySection() {
   const deletePattern = usePlaygroundStore((state) => state.deletePattern);
 
   const [pickerCue, setPickerCue] = useState<CueId | null>(null);
+  const [pickerPreview, setPickerPreview] = useState<{ patternId: string; seq: number } | null>(
+    null,
+  );
   const [editor, setEditor] = useState<EditorState | null>(null);
   const [firmwareOpen, setFirmwareOpen] = useState(false);
   const [status, setStatus] = useState('');
@@ -88,16 +91,22 @@ export function VocabularySection() {
   const openPicker = (cue: CueId, opener: HTMLButtonElement) => {
     openerRef.current = opener;
     setPickerCue(cue);
+    setPickerPreview(null);
     setStatus('');
     setShareUrl('');
   };
 
   const closePicker = () => {
     setPickerCue(null);
+    setPickerPreview(null);
     window.requestAnimationFrame(() => openerRef.current?.focus());
   };
 
   const previewPattern = (pattern: Pattern) => {
+    setPickerPreview((previous) => ({
+      patternId: pattern.id,
+      seq: (previous?.seq ?? 0) + 1,
+    }));
     playPattern(pattern, pickerCue ?? undefined);
   };
 
@@ -184,7 +193,9 @@ export function VocabularySection() {
     try {
       const { payload, tooLarge } = await encodeVocabulary(vocabulary, createBrowserCompressor());
       if (tooLarge) {
-        setStatus('This vocabulary is too large to share as a link. Remove some custom patterns first.');
+        setStatus(
+          'This vocabulary is too large to share as a link. Remove some custom patterns first.',
+        );
         return;
       }
       const hash = toHash(payload);
@@ -226,7 +237,9 @@ export function VocabularySection() {
     try {
       const text = await file.text();
       const result = importVocabulary(text);
-      setStatus(result.ok ? 'Vocabulary imported.' : (result.error ?? 'Could not import that file.'));
+      setStatus(
+        result.ok ? 'Vocabulary imported.' : (result.error ?? 'Could not import that file.'),
+      );
       if (result.ok) closePicker();
     } catch {
       setStatus('Could not read that file.');
@@ -238,43 +251,46 @@ export function VocabularySection() {
       aria-labelledby="vocabulary-title"
       data-testid="vocabulary-section"
       data-vocabulary-id={vocabulary.id}
-      className="mx-auto max-w-5xl px-4 pb-10 pt-2 sm:px-6"
+      className="mx-auto max-w-5xl px-4 pb-12 pt-2 sm:px-6 sm:pb-16 sm:pt-4"
     >
-      <div className="border-t border-[var(--rule)] pt-5">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="font-mono-readout text-xs tracking-wider text-[var(--ink-muted)]">
-              YOUR VOCABULARY // MIX AND MATCH
-            </p>
-            <h2 id="vocabulary-title" className="mt-1 text-xl font-bold tracking-tight sm:text-2xl">
-              Cues and patterns
-            </h2>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              data-testid="vocabulary-reset"
-              onClick={() => {
-                resetVocabulary();
-                setStatus(`Reset to ${basePreset.name}.`);
-              }}
-              className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer"
-            >
-              Reset all
-            </button>
+      <div className="border-t border-[var(--rule)] pt-6 sm:pt-8">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-6">
+          <h2
+            id="vocabulary-title"
+            className="font-display text-section font-bold text-[var(--ink)]"
+          >
+            Cues and patterns
+          </h2>
+          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
             <button
               type="button"
               data-testid="share"
               onClick={() => void handleShare()}
-              className="min-h-[44px] border border-[var(--ink)] bg-[var(--ink)] px-3 py-2 text-xs font-bold text-[var(--bg)] cursor-pointer"
+              className="col-span-2 min-h-[44px] border border-[var(--ink)] bg-[var(--ink)] px-3 py-2 text-xs font-bold text-[var(--bg)] cursor-pointer hover:opacity-90 sm:col-span-1"
             >
               Share my vocabulary
             </button>
             <button
               type="button"
+              data-testid="new-pattern"
+              onClick={(event) => openNewPattern(event.currentTarget)}
+              className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface-raised)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer hover:border-[var(--ink)]"
+            >
+              New pattern
+            </button>
+            <button
+              type="button"
+              data-testid="firmware-open"
+              onClick={(event) => openFirmware(event.currentTarget)}
+              className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface-raised)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer hover:border-[var(--ink)]"
+            >
+              Firmware export
+            </button>
+            <button
+              type="button"
               data-testid="export"
               onClick={handleExport}
-              className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer"
+              className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer hover:border-[var(--ink)]"
             >
               Export JSON
             </button>
@@ -282,7 +298,7 @@ export function VocabularySection() {
               type="button"
               data-testid="import-button"
               onClick={() => importRef.current?.click()}
-              className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer"
+              className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer hover:border-[var(--ink)]"
             >
               Import JSON
             </button>
@@ -297,65 +313,65 @@ export function VocabularySection() {
             />
             <button
               type="button"
-              data-testid="new-pattern"
-              onClick={(event) => openNewPattern(event.currentTarget)}
-              className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface-raised)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer"
+              data-testid="vocabulary-reset"
+              onClick={() => {
+                resetVocabulary();
+                setStatus(`Reset to ${basePreset.name}.`);
+              }}
+              className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink-muted)] cursor-pointer hover:border-[var(--ink)] hover:text-[var(--ink)]"
             >
-              New pattern
-            </button>
-            <button
-              type="button"
-              data-testid="firmware-open"
-              onClick={(event) => openFirmware(event.currentTarget)}
-              className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface-raised)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer"
-            >
-              Firmware export
+              Reset all
             </button>
           </div>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="font-mono-readout text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+        <div className="mt-4 flex flex-col gap-2 sm:mt-5 sm:flex-row sm:items-center sm:gap-3">
+          <span className="font-mono-readout text-[11px] uppercase tracking-[0.12em] text-[var(--ink-muted)] sm:w-12 sm:shrink-0">
             Preset
           </span>
-          {PRESETS.map((preset) => {
-            const active = !custom && basePresetId === preset.id;
-            return (
-              <button
-                key={preset.id}
-                type="button"
-                data-testid="preset-button"
-                data-preset-id={preset.id}
-                aria-pressed={active}
-                onClick={() => {
-                  selectPreset(preset.id);
-                  setStatus(`${preset.name} applied.`);
-                  setShareUrl('');
-                }}
-                className={`min-h-[44px] border px-3 py-2 text-xs font-medium cursor-pointer ${
-                  active
-                    ? 'border-[var(--signal)] bg-[var(--signal-fill)] text-[var(--signal-text)]'
-                    : 'border-[var(--rule)] bg-[var(--surface)] text-[var(--ink)]'
-                }`}
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+            {PRESETS.map((preset) => {
+              const active = !custom && basePresetId === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  data-testid="preset-button"
+                  data-preset-id={preset.id}
+                  aria-pressed={active}
+                  onClick={() => {
+                    selectPreset(preset.id);
+                    setStatus(`${preset.name} applied.`);
+                    setShareUrl('');
+                  }}
+                  className={`min-h-[44px] border px-3 py-2 text-xs font-medium cursor-pointer ${
+                    active
+                      ? 'border-[var(--signal)] bg-[var(--signal-fill)] text-[var(--signal-text)]'
+                      : 'border-[var(--rule)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--ink)]'
+                  }`}
+                >
+                  {preset.name}
+                </button>
+              );
+            })}
+            {custom && (
+              <span
+                data-testid="vocabulary-custom-label"
+                className="col-span-2 inline-flex min-h-[44px] items-center border border-[var(--signal)] bg-[var(--signal-fill)] px-3 py-2 text-xs font-medium text-[var(--signal-text)] sm:col-span-1"
               >
-                {preset.name}
-              </button>
-            );
-          })}
-          {custom && (
-            <span
-              data-testid="vocabulary-custom-label"
-              className="min-h-[44px] border border-[var(--signal)] bg-[var(--signal-fill)] px-3 py-2 text-xs font-medium text-[var(--signal-text)]"
-            >
-              {customLabel(basePreset)}
-            </span>
-          )}
+                {customLabel(basePreset)}
+              </span>
+            )}
+          </div>
         </div>
 
         {(status || shareUrl) && (
           <div className="mt-3 space-y-2" role="status" aria-live="polite">
             {status && (
-              <p data-testid="vocabulary-status" className="text-xs text-[var(--ink-muted)]">
+              <p
+                data-testid="vocabulary-status"
+                className="text-[13px] leading-snug text-[var(--ink-muted)]"
+              >
                 {status}
               </p>
             )}
@@ -373,7 +389,7 @@ export function VocabularySection() {
         )}
       </div>
 
-      <div className="mt-4">
+      <div className="mt-5">
         <VocabularyList
           vocabulary={vocabulary}
           basePresetName={basePreset.name}
@@ -390,6 +406,7 @@ export function VocabularySection() {
             cue={pickerCue}
             currentPatternId={vocabulary.assignments[pickerCue]}
             patterns={pickerPatterns}
+            preview={pickerPreview}
             onPreview={previewPattern}
             onAssign={assignToPickerCue}
             onClose={closePicker}
@@ -407,9 +424,7 @@ export function VocabularySection() {
             basePresetName={basePreset.name}
             onSave={handleSavePattern}
             onDelete={
-              editor.mode === 'edit' && !editor.pattern.builtin
-                ? handleDeletePattern
-                : undefined
+              editor.mode === 'edit' && !editor.pattern.builtin ? handleDeletePattern : undefined
             }
             onClose={closeEditor}
             onPlay={(pattern) => playPattern(pattern, editor.cue)}

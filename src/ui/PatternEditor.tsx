@@ -302,14 +302,14 @@ export default function PatternEditor({
       <div className="flex max-h-[88dvh] flex-col">
         <header className="flex items-start justify-between gap-3 border-b border-[var(--rule)] px-4 py-3">
           <div>
-            <p className="font-mono-readout text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
-              Pattern editor // {mode}
-            </p>
-            <h2 id="pattern-editor-title" className="mt-0.5 text-lg font-bold">
+            <h2
+              id="pattern-editor-title"
+              className="font-display text-[1.375rem] font-bold leading-none"
+            >
               {title}
             </h2>
             {mode === 'duplicate' && (
-              <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
+              <p className="mt-1 text-xs text-[var(--ink-muted)]">
                 Built-in patterns are read-only. This saves as a copy.
               </p>
             )}
@@ -448,7 +448,7 @@ export default function PatternEditor({
                 />
               )}
             </div>
-            <p className="mx-12 mt-1 text-[11px] text-[var(--ink-muted)]">
+            <p className="mx-12 mt-1.5 text-xs leading-snug text-[var(--ink-muted)]">
               Tap a lane to add an 80 ms event. Drag to move, drag the side handles to resize.
             </p>
           </div>
@@ -528,7 +528,7 @@ export default function PatternEditor({
                 <li
                   key={`error-${index}`}
                   data-severity="error"
-                  className="border-l-2 border-[var(--signal)] bg-[var(--signal-fill)] px-2 py-1 font-medium text-[var(--signal-text)]"
+                  className="border border-[var(--signal)] bg-[var(--signal-fill)] px-2 py-1 font-medium text-[var(--signal-text)]"
                 >
                   {issue.message}
                 </li>
@@ -537,7 +537,7 @@ export default function PatternEditor({
                 <li
                   key={`warning-${index}`}
                   data-severity="warning"
-                  className="border-l-2 border-[var(--rule)] px-2 py-1 text-[var(--ink-muted)]"
+                  className="border border-[var(--rule)] bg-[var(--surface-raised)] px-2 py-1 text-[var(--ink-muted)]"
                 >
                   {issue.message}
                 </li>

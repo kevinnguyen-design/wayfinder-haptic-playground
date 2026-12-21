@@ -37,10 +37,10 @@ export function RouteBuilder() {
       data-waypoints={placed}
       data-speed={speed}
       data-running={running ? 'true' : 'false'}
-      className="border border-[var(--rule)] bg-[var(--surface)] p-3"
+      className="border border-[var(--rule)] bg-[var(--surface)] p-4"
     >
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="route-title" className="text-sm font-bold">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <h2 id="route-title" className="text-base font-semibold">
           Try your own route
         </h2>
         <p
@@ -50,14 +50,14 @@ export function RouteBuilder() {
           {placed} / {ROUTE.maxPoints} waypoints · {remaining} left
         </p>
       </div>
-      <p data-testid="route-hint" className="mt-1 text-xs text-[var(--ink-muted)]">
+      <p data-testid="route-hint" className="mt-1.5 text-[13px] leading-snug text-[var(--ink-muted)]">
         {hint}
       </p>
       {routeNotice && (
         <p
           data-testid="route-notice"
           role="status"
-          className="mt-1 border-l-2 border-[var(--signal)] bg-[var(--signal-fill)] px-2 py-1 text-xs font-medium text-[var(--signal-text)]"
+          className="mt-2 border border-[var(--signal)] bg-[var(--signal-fill)] px-2 py-1 text-xs font-medium text-[var(--signal-text)]"
         >
           {routeNotice}
         </p>
@@ -68,7 +68,7 @@ export function RouteBuilder() {
           type="button"
           data-testid="route-clear"
           onClick={clearRoute}
-          className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer"
+          className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer hover:border-[var(--ink)]"
         >
           Clear
         </button>
@@ -76,7 +76,7 @@ export function RouteBuilder() {
           type="button"
           data-testid="route-random"
           onClick={() => randomRoute()}
-          className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer"
+          className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer hover:border-[var(--ink)]"
         >
           Random route
         </button>
@@ -85,7 +85,7 @@ export function RouteBuilder() {
           data-testid="route-wander"
           onClick={wanderOffRoute}
           disabled={!canWalk}
-          className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+          className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer enabled:hover:border-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-50"
         >
           Wander off route
         </button>
@@ -93,7 +93,7 @@ export function RouteBuilder() {
           type="button"
           data-testid="route-play-pause"
           onClick={toggleRunning}
-          className="min-h-[44px] border border-[var(--ink)] bg-[var(--ink)] px-3 py-2 text-xs font-bold text-[var(--bg)] cursor-pointer"
+          className="min-h-[44px] border border-[var(--ink)] bg-[var(--ink)] px-3 py-2 text-xs font-bold text-[var(--bg)] cursor-pointer hover:opacity-90"
         >
           {running ? 'Pause' : 'Play'}
         </button>
@@ -101,13 +101,13 @@ export function RouteBuilder() {
           type="button"
           data-testid="route-reset"
           onClick={resetRoute}
-          className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer"
+          className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer hover:border-[var(--ink)]"
         >
           Reset to demo loop
         </button>
       </div>
 
-      <div className="mt-2 flex flex-wrap items-center gap-2">
+      <div className="mt-3 flex flex-wrap items-center gap-2">
         <span className="font-mono-readout text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
           Speed
         </span>
@@ -124,7 +124,7 @@ export function RouteBuilder() {
               className={`min-h-[44px] min-w-[44px] border px-3 py-2 text-xs font-medium cursor-pointer ${
                 active
                   ? 'border-[var(--signal)] bg-[var(--signal-fill)] text-[var(--signal-text)]'
-                  : 'border-[var(--rule)] bg-[var(--surface)] text-[var(--ink)]'
+                  : 'border-[var(--rule)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--ink)]'
               }`}
             >
               {value}×

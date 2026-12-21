@@ -4,10 +4,15 @@ dist
 .DS_Store
 coverage
 
-# Local agent/tooling directories; only .github/workflows is intentional
+# Local agent/tooling directories; only .github/workflows is intentional.
+# Track only the impeccable config, not its review captures or local state.
 .codex/
 .gemini/
-.impeccable/
+.impeccable/*
+!.impeccable/config.json
+!.impeccable/live/
+.impeccable/live/*
+!.impeccable/live/config.json
 .github/agents/
 .github/hooks/
 .github/skills/

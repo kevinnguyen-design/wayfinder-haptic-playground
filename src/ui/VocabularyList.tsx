@@ -2,6 +2,7 @@ import { CUE_IDS, type CueId, type Vocabulary } from '../core/types';
 import { CUE_LABELS, CUE_MEANINGS, formatPatternReadout } from '../core/cues';
 import { usePlaygroundStore, type LastPlayed } from '../state/store';
 import type { AmbiguityMap } from '../state/vocabulary';
+import { PulseTape } from './PulseTape';
 
 export interface VocabularyListProps {
   vocabulary: Vocabulary;
@@ -43,29 +44,45 @@ export function VocabularyList({
             data-cue={cue}
             data-pattern-id={pattern.id}
             data-last-played={wasPlayed ? 'true' : undefined}
-            className="grid gap-3 border-b border-[var(--rule)] px-3 py-3 last:border-b-0 sm:grid-cols-[11rem_minmax(0,1fr)_auto] sm:items-center sm:gap-4"
+            className="grid gap-3 border-b border-[var(--rule)] px-3 py-4 last:border-b-0 sm:grid-cols-[10.5rem_minmax(0,1fr)_auto] sm:items-center sm:gap-5 sm:px-4"
           >
             <div className="min-w-0">
-              <p className="font-mono-readout text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
-                {cue}
+              <p className="flex flex-wrap items-baseline gap-x-2">
+                <span className="font-mono-readout text-[11px] uppercase tracking-[0.1em] text-[var(--ink-muted)]">
+                  {cue}
+                </span>
+                <span className="text-base font-bold leading-tight text-[var(--ink)]">
+                  {CUE_LABELS[cue]}
+                </span>
               </p>
-              <p className="mt-0.5 text-sm font-bold text-[var(--ink)]">{CUE_LABELS[cue]}</p>
-              <p className="mt-0.5 text-xs text-[var(--ink-muted)]">{CUE_MEANINGS[cue]}</p>
+              <p className="mt-0.5 text-[13px] leading-snug text-[var(--ink-muted)]">
+                {CUE_MEANINGS[cue]}
+              </p>
             </div>
 
             <div className="min-w-0">
-              <p className="text-sm font-medium text-[var(--ink)]">{pattern.name}</p>
-              <p className="mt-0.5 text-xs text-[var(--ink-muted)]">{pattern.description}</p>
-              <p className="mt-1 font-mono-readout text-[11px] text-[var(--ink-muted)]">
+              <p className="break-words text-[15px] font-semibold leading-snug text-[var(--ink)]">
+                {pattern.name}
+              </p>
+              <p className="mt-0.5 break-words text-[13px] leading-snug text-[var(--ink-muted)]">
+                {pattern.description}
+              </p>
+              <p className="mt-1.5 font-mono-readout text-xs text-[var(--ink-muted)]">
                 {formatPatternReadout(pattern)}
               </p>
+              <PulseTape
+                key={wasPlayed ? `played-${lastPlayed?.seq ?? 0}` : 'idle'}
+                pattern={pattern}
+                active={wasPlayed}
+                className="mt-2 max-w-[22rem]"
+              />
               {warnings.length > 0 && (
-                <div className="mt-2 space-y-1">
+                <div className="mt-2.5 space-y-1">
                   {warnings.map((other) => (
                     <p
                       key={other}
                       data-testid="cue-warning"
-                      className="border-l-2 border-[var(--signal)] bg-[var(--signal-fill)] px-2 py-1 text-xs font-medium text-[var(--signal-text)]"
+                      className="border border-[var(--signal)] bg-[var(--signal-fill)] px-2 py-1 text-xs font-medium leading-snug text-[var(--signal-text)]"
                     >
                       Hard to tell apart from {CUE_LABELS[other]}
                     </p>
@@ -80,7 +97,7 @@ export function VocabularyList({
                 data-testid="cue-play"
                 onClick={() => playCue(cue)}
                 aria-label={`Play ${pattern.name} for ${CUE_LABELS[cue]}`}
-                className="min-h-[44px] min-w-[44px] border border-[var(--ink)] bg-[var(--ink)] px-3 py-2 text-xs font-bold text-[var(--bg)] cursor-pointer"
+                className="min-h-[44px] min-w-[44px] border border-[var(--ink)] bg-[var(--ink)] px-3 py-2 text-xs font-bold text-[var(--bg)] cursor-pointer hover:opacity-90"
               >
                 Play
               </button>
@@ -89,7 +106,7 @@ export function VocabularyList({
                 data-testid="cue-change"
                 onClick={(event) => onOpenPicker(cue, event.currentTarget)}
                 aria-label={`Change pattern for ${CUE_LABELS[cue]}`}
-                className="min-h-[44px] min-w-[44px] border border-[var(--rule)] bg-[var(--surface-raised)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer"
+                className="min-h-[44px] min-w-[44px] border border-[var(--rule)] bg-[var(--surface-raised)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer hover:border-[var(--ink)]"
               >
                 Change
               </button>
@@ -100,7 +117,7 @@ export function VocabularyList({
                 aria-label={`${pattern.builtin ? 'Copy & edit' : 'Edit'} ${pattern.name}${
                   pattern.builtin ? ' (duplicates the built-in pattern)' : ''
                 }`}
-                className="min-h-[44px] min-w-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer"
+                className="min-h-[44px] min-w-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer hover:border-[var(--ink)]"
               >
                 {pattern.builtin ? 'Copy & edit' : 'Edit'}
               </button>
@@ -109,7 +126,7 @@ export function VocabularyList({
                 data-testid="cue-reset"
                 onClick={() => resetCue(cue)}
                 aria-label={`Reset ${CUE_LABELS[cue]} to ${basePresetName}`}
-                className="min-h-[44px] min-w-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink-muted)] cursor-pointer"
+                className="min-h-[44px] min-w-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink-muted)] cursor-pointer hover:border-[var(--ink)] hover:text-[var(--ink)]"
               >
                 Reset
               </button>
