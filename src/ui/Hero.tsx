@@ -29,12 +29,12 @@ export function Hero() {
   return (
     <section
       aria-labelledby="hero-title"
-      className="mx-auto max-w-5xl px-4 pb-8 pt-6 sm:px-6 sm:pb-10 sm:pt-8"
+      className="mx-auto max-w-[var(--container-max)] px-4 pb-8 pt-6 sm:px-6 sm:pb-10 sm:pt-8"
     >
-      <header className="border-b border-[var(--rule)] pb-5 sm:pb-6">
+      <header className="border-b-2 border-[var(--rule-strong)] pb-5 sm:pb-6">
         <h1
           id="hero-title"
-          className="font-display text-display font-bold text-[var(--ink)]"
+          className="font-display text-display font-bold uppercase tracking-tight text-[var(--ink)]"
         >
           {COPY.promise}
         </h1>
@@ -93,11 +93,11 @@ export function Hero() {
               type="button"
               onClick={toggleSound}
               aria-pressed={!muted}
-              className="flex min-h-[48px] flex-1 basis-56 items-center justify-between gap-3 border border-[var(--ink)] px-4 py-3 text-sm font-bold cursor-pointer"
-              style={{
-                backgroundColor: muted ? 'var(--signal)' : 'var(--ink)',
-                color: muted ? 'var(--signal-ink)' : 'var(--bg)',
-              }}
+              className={`flex min-h-[48px] flex-1 basis-56 items-center justify-between gap-3 border px-4 py-3 text-sm font-bold cursor-pointer hover:opacity-90 ${
+                muted
+                  ? 'border-[var(--signal)] bg-[var(--signal)] text-[var(--signal-ink)]'
+                  : 'border-[var(--rule-strong)] bg-[var(--ink)] text-[var(--ink-inverse)]'
+              }`}
             >
               <span className="flex items-center gap-2">
                 <svg
@@ -132,7 +132,7 @@ export function Hero() {
             <button
               type="button"
               onClick={toggleRunning}
-              className="min-h-[48px] min-w-[96px] border border-[var(--rule)] bg-[var(--surface)] px-4 py-3 text-sm font-medium text-[var(--ink)] cursor-pointer hover:border-[var(--ink)]"
+              className="min-h-[48px] min-w-[96px] border border-[var(--rule)] bg-[var(--surface)] px-4 py-3 text-sm font-medium text-[var(--ink)] cursor-pointer hover:border-[var(--rule-strong)] hover:bg-[var(--surface-raised)]"
             >
               {running ? 'Pause' : 'Resume'}
             </button>

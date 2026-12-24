@@ -45,7 +45,7 @@ export default function PatternPicker({
       ref={dialogRef}
       data-testid="pattern-picker"
       aria-labelledby="pattern-picker-title"
-      className="pattern-dialog border border-[var(--rule)] bg-[var(--surface)] text-[var(--ink)] p-0 shadow-2xl"
+      className="pattern-dialog border border-[var(--rule-strong)] bg-[var(--surface)] text-[var(--ink)] p-0"
       onCancel={(event) => {
         event.preventDefault();
         onClose();
@@ -59,7 +59,7 @@ export default function PatternPicker({
           <div>
             <h2
               id="pattern-picker-title"
-              className="font-display text-[1.375rem] font-bold leading-none"
+              className="font-display text-[1.375rem] font-bold uppercase leading-none"
             >
               Choose a pattern for {CUE_LABELS[cue]}
             </h2>
@@ -69,7 +69,7 @@ export default function PatternPicker({
             data-testid="pattern-picker-close"
             onClick={onClose}
             aria-label="Close pattern picker"
-            className="min-h-[44px] min-w-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-sm font-medium cursor-pointer"
+            className="min-h-[44px] min-w-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-sm font-medium cursor-pointer hover:border-[var(--rule-strong)] hover:bg-[var(--surface-raised)]"
           >
             Close
           </button>
@@ -121,7 +121,7 @@ export default function PatternPicker({
                     data-testid="pattern-assign"
                     data-pattern-id={pattern.id}
                     onClick={() => onAssign(pattern.id)}
-                    className="mt-2.5 min-h-[44px] w-full border border-[var(--ink)] bg-[var(--ink)] px-3 py-2 text-xs font-bold text-[var(--bg)] cursor-pointer hover:opacity-90"
+                    className="mt-2.5 min-h-[44px] w-full border border-[var(--rule-strong)] bg-[var(--ink)] px-3 py-2 text-xs font-bold text-[var(--ink-inverse)] cursor-pointer hover:opacity-90"
                   >
                     Assign
                   </button>

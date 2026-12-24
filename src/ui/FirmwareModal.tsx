@@ -84,7 +84,7 @@ export default function FirmwareModal({ vocabulary, onClose }: FirmwareModalProp
       ref={dialogRef}
       data-testid="firmware-modal"
       aria-labelledby="firmware-title"
-      className="pattern-dialog border border-[var(--rule)] bg-[var(--surface)] p-0 text-[var(--ink)] shadow-2xl"
+      className="pattern-dialog border border-[var(--rule-strong)] bg-[var(--surface)] p-0 text-[var(--ink)]"
       onCancel={(event) => {
         event.preventDefault();
         onClose();
@@ -98,7 +98,7 @@ export default function FirmwareModal({ vocabulary, onClose }: FirmwareModalProp
           <div>
             <h2
               id="firmware-title"
-              className="font-display text-[1.375rem] font-bold leading-none"
+              className="font-display text-[1.375rem] font-bold uppercase leading-none"
             >
               Copy as firmware
             </h2>
@@ -108,7 +108,7 @@ export default function FirmwareModal({ vocabulary, onClose }: FirmwareModalProp
             data-testid="firmware-close"
             onClick={onClose}
             aria-label="Close firmware export"
-            className="min-h-[44px] min-w-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-sm font-medium cursor-pointer"
+            className="min-h-[44px] min-w-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-sm font-medium cursor-pointer hover:border-[var(--rule-strong)] hover:bg-[var(--surface-raised)]"
           >
             Close
           </button>
@@ -184,7 +184,7 @@ export default function FirmwareModal({ vocabulary, onClose }: FirmwareModalProp
                   type="button"
                   data-testid="firmware-copy"
                   onClick={() => void copy()}
-                  className="min-h-[44px] border border-[var(--ink)] bg-[var(--ink)] px-4 py-2 text-xs font-bold text-[var(--bg)] cursor-pointer"
+                  className="min-h-[44px] border border-[var(--rule-strong)] bg-[var(--ink)] px-4 py-2 text-xs font-bold text-[var(--ink-inverse)] cursor-pointer hover:opacity-90"
                 >
                   Copy code
                 </button>

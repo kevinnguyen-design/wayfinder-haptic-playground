@@ -97,7 +97,7 @@ export function VocabularyList({
                 data-testid="cue-play"
                 onClick={() => playCue(cue)}
                 aria-label={`Play ${pattern.name} for ${CUE_LABELS[cue]}`}
-                className="min-h-[44px] min-w-[44px] border border-[var(--ink)] bg-[var(--ink)] px-3 py-2 text-xs font-bold text-[var(--bg)] cursor-pointer hover:opacity-90"
+                className="min-h-[44px] min-w-[44px] border border-[var(--rule-strong)] bg-[var(--ink)] px-3 py-2 text-xs font-bold text-[var(--ink-inverse)] cursor-pointer hover:opacity-90"
               >
                 Play
               </button>
@@ -106,7 +106,7 @@ export function VocabularyList({
                 data-testid="cue-change"
                 onClick={(event) => onOpenPicker(cue, event.currentTarget)}
                 aria-label={`Change pattern for ${CUE_LABELS[cue]}`}
-                className="min-h-[44px] min-w-[44px] border border-[var(--rule)] bg-[var(--surface-raised)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer hover:border-[var(--ink)]"
+                className="min-h-[44px] min-w-[44px] border border-[var(--rule)] bg-[var(--surface-raised)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer hover:border-[var(--rule-strong)] hover:bg-[var(--surface-hover)]"
               >
                 Change
               </button>
@@ -117,7 +117,7 @@ export function VocabularyList({
                 aria-label={`${pattern.builtin ? 'Copy & edit' : 'Edit'} ${pattern.name}${
                   pattern.builtin ? ' (duplicates the built-in pattern)' : ''
                 }`}
-                className="min-h-[44px] min-w-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer hover:border-[var(--ink)]"
+                className="min-h-[44px] min-w-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer hover:border-[var(--rule-strong)] hover:bg-[var(--surface-raised)]"
               >
                 {pattern.builtin ? 'Copy & edit' : 'Edit'}
               </button>
@@ -126,7 +126,7 @@ export function VocabularyList({
                 data-testid="cue-reset"
                 onClick={() => resetCue(cue)}
                 aria-label={`Reset ${CUE_LABELS[cue]} to ${basePresetName}`}
-                className="min-h-[44px] min-w-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink-muted)] cursor-pointer hover:border-[var(--ink)] hover:text-[var(--ink)]"
+                className="min-h-[44px] min-w-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink-muted)] cursor-pointer hover:border-[var(--rule-strong)] hover:bg-[var(--surface-raised)] hover:text-[var(--ink)]"
               >
                 Reset
               </button>

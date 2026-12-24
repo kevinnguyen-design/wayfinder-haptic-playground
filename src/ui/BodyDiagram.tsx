@@ -36,7 +36,7 @@ export function BodyDiagram({ channels }: BodyDiagramProps) {
           {/* Minimal geometric figure */}
           <g fill="none" stroke="var(--rule)" strokeWidth="2" strokeLinecap="round">
             <circle cx="110" cy="28" r="14" />
-            <rect x="86" y="48" width="48" height="68" rx="6" />
+            <rect x="86" y="48" width="48" height="68" rx="0" />
             <line x1="86" y1="54" x2="66" y2="108" />
             <line x1="134" y1="54" x2="152" y2="108" />
             <line x1="96" y1="116" x2="88" y2="174" />
@@ -111,12 +111,11 @@ export function BodyDiagram({ channels }: BodyDiagramProps) {
             >
               <span className="font-medium text-[var(--ink)]">{ch.label}</span>
               <span
-                className="font-mono-readout px-2 py-0.5 border text-[11px]"
-                style={{
-                  borderColor: pulse.active ? 'var(--signal)' : 'var(--rule)',
-                  backgroundColor: pulse.active ? 'var(--signal-fill)' : 'transparent',
-                  color: pulse.active ? 'var(--signal-text)' : 'var(--ink-muted)',
-                }}
+                className={`font-mono-readout px-2 py-0.5 border text-[11px] ${
+                  pulse.active
+                    ? 'border-[var(--signal)] bg-[var(--signal-fill)] text-[var(--signal-text)] font-bold'
+                    : 'border-[var(--rule)] bg-transparent text-[var(--ink-muted)]'
+                }`}
               >
                 {pulse.active ? `ACTIVE · I ${pulse.intensity.toFixed(2)}` : 'IDLE'}
               </span>

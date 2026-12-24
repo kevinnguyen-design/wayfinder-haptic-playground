@@ -290,7 +290,7 @@ export default function PatternEditor({
       data-testid="pattern-editor"
       aria-labelledby="pattern-editor-title"
       tabIndex={-1}
-      className="pattern-dialog pattern-editor border border-[var(--rule)] bg-[var(--surface)] p-0 text-[var(--ink)] shadow-2xl"
+      className="pattern-dialog pattern-editor border border-[var(--rule-strong)] bg-[var(--surface)] p-0 text-[var(--ink)]"
       onCancel={(event) => {
         event.preventDefault();
         onClose();
@@ -304,7 +304,7 @@ export default function PatternEditor({
           <div>
             <h2
               id="pattern-editor-title"
-              className="font-display text-[1.375rem] font-bold leading-none"
+              className="font-display text-[1.375rem] font-bold uppercase leading-none"
             >
               {title}
             </h2>
@@ -318,7 +318,7 @@ export default function PatternEditor({
             type="button"
             data-testid="editor-close"
             onClick={onClose}
-            className="min-h-[44px] min-w-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-sm font-medium cursor-pointer"
+            className="min-h-[44px] min-w-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-sm font-medium cursor-pointer hover:border-[var(--rule-strong)] hover:bg-[var(--surface-raised)]"
           >
             Close
           </button>
@@ -405,8 +405,8 @@ export default function PatternEditor({
                           }`}
                           style={{
                             backgroundColor: `color-mix(in srgb, var(--signal) ${Math.round(
-                              (0.35 + event.intensity * 0.65) * 100,
-                            )}%, #fff4ee)`,
+                              (0.75 + event.intensity * 0.25) * 100,
+                            )}%, var(--surface))`,
                           }}
                         >
                           <span className="pointer-events-none absolute inset-x-1 top-1 truncate font-mono-readout text-[9px] font-bold text-[var(--signal-ink)]">
@@ -509,7 +509,7 @@ export default function PatternEditor({
                     );
                     setSelected(null);
                   }}
-                  className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer"
+                  className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer hover:border-[var(--rule-strong)] hover:bg-[var(--surface-raised)]"
                 >
                   Delete event
                 </button>
@@ -584,7 +584,7 @@ export default function PatternEditor({
             data-testid="editor-play"
             onClick={play}
             disabled={events.length === 0}
-            className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+            className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer enabled:hover:border-[var(--rule-strong)] enabled:hover:bg-[var(--surface-raised)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             Play
           </button>
@@ -593,7 +593,7 @@ export default function PatternEditor({
               type="button"
               data-testid="editor-delete"
               onClick={() => setConfirmingDelete(true)}
-              className="min-h-[44px] border border-[var(--signal)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--signal-text)] cursor-pointer"
+              className="min-h-[44px] border border-[var(--signal)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--signal-text)] cursor-pointer hover:bg-[var(--signal-fill)]"
             >
               Delete
             </button>
@@ -605,7 +605,7 @@ export default function PatternEditor({
             onClick={save}
             disabled={errors.length > 0}
             title={errors[0]?.message ?? 'Save pattern'}
-            className="min-h-[44px] border border-[var(--ink)] bg-[var(--ink)] px-4 py-2 text-xs font-bold text-[var(--bg)] cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+            className="min-h-[44px] border border-[var(--rule-strong)] bg-[var(--ink)] px-4 py-2 text-xs font-bold text-[var(--ink-inverse)] cursor-pointer enabled:hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {mode === 'edit' ? 'Save changes' : 'Save pattern'}
           </button>

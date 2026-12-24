@@ -347,7 +347,7 @@ export function Stage({
           tabIndex={0}
           onKeyDown={handleStageKeyDown}
           aria-label={`Route stage. Click or tap to place a waypoint. Arrow keys move a pending waypoint; Enter places it. ${waypointCount} of ${ROUTE.maxPoints} placed; at least 2 needed.`}
-          className="relative mx-auto w-full touch-none"
+          className="relative mx-auto w-full touch-none focus-visible:outline-2 focus-visible:outline-[var(--signal)] focus-visible:outline-offset-2"
         >
           <svg
             ref={svgRef}

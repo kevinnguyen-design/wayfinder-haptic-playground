@@ -68,7 +68,7 @@ export function RouteBuilder() {
           type="button"
           data-testid="route-clear"
           onClick={clearRoute}
-          className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer hover:border-[var(--ink)]"
+          className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer hover:border-[var(--rule-strong)] hover:bg-[var(--surface-raised)]"
         >
           Clear
         </button>
@@ -76,7 +76,7 @@ export function RouteBuilder() {
           type="button"
           data-testid="route-random"
           onClick={() => randomRoute()}
-          className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer hover:border-[var(--ink)]"
+          className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer hover:border-[var(--rule-strong)] hover:bg-[var(--surface-raised)]"
         >
           Random route
         </button>
@@ -85,7 +85,7 @@ export function RouteBuilder() {
           data-testid="route-wander"
           onClick={wanderOffRoute}
           disabled={!canWalk}
-          className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer enabled:hover:border-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-50"
+          className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer enabled:hover:border-[var(--rule-strong)] enabled:hover:bg-[var(--surface-raised)] disabled:cursor-not-allowed disabled:opacity-50"
         >
           Wander off route
         </button>
@@ -93,7 +93,7 @@ export function RouteBuilder() {
           type="button"
           data-testid="route-play-pause"
           onClick={toggleRunning}
-          className="min-h-[44px] border border-[var(--ink)] bg-[var(--ink)] px-3 py-2 text-xs font-bold text-[var(--bg)] cursor-pointer hover:opacity-90"
+          className="min-h-[44px] border border-[var(--rule-strong)] bg-[var(--ink)] px-3 py-2 text-xs font-bold text-[var(--ink-inverse)] cursor-pointer hover:opacity-90"
         >
           {running ? 'Pause' : 'Play'}
         </button>
@@ -101,7 +101,7 @@ export function RouteBuilder() {
           type="button"
           data-testid="route-reset"
           onClick={resetRoute}
-          className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer hover:border-[var(--ink)]"
+          className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer hover:border-[var(--rule-strong)] hover:bg-[var(--surface-raised)]"
         >
           Reset to demo loop
         </button>
@@ -121,10 +121,10 @@ export function RouteBuilder() {
               data-speed={value}
               aria-pressed={active}
               onClick={() => setSpeed(value)}
-              className={`min-h-[44px] min-w-[44px] border px-3 py-2 text-xs font-medium cursor-pointer ${
+              className={`min-h-[44px] min-w-[44px] border px-3 py-2 text-xs cursor-pointer ${
                 active
-                  ? 'border-[var(--signal)] bg-[var(--signal-fill)] text-[var(--signal-text)]'
-                  : 'border-[var(--rule)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--ink)]'
+                  ? 'border-[var(--signal)] bg-[var(--signal-fill)] font-bold text-[var(--signal-text)]'
+                  : 'border-[var(--rule)] bg-[var(--surface)] font-medium text-[var(--ink)] hover:border-[var(--rule-strong)] hover:bg-[var(--surface-raised)]'
               }`}
             >
               {value}×

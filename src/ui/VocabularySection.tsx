@@ -19,7 +19,7 @@ function LazyFallback({ label }: { label: string }) {
     <div
       role="status"
       data-testid="lazy-loading"
-      className="fixed inset-x-4 bottom-4 z-50 mx-auto w-fit border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)] shadow-lg"
+      className="fixed inset-x-4 bottom-4 z-50 mx-auto w-fit border border-[var(--rule-strong)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)]"
     >
       Loading {label}…
     </div>
@@ -251,13 +251,13 @@ export function VocabularySection() {
       aria-labelledby="vocabulary-title"
       data-testid="vocabulary-section"
       data-vocabulary-id={vocabulary.id}
-      className="mx-auto max-w-5xl px-4 pb-12 pt-2 sm:px-6 sm:pb-16 sm:pt-4"
+      className="mx-auto max-w-[var(--container-max)] px-4 pb-12 pt-2 sm:px-6 sm:pb-16 sm:pt-4"
     >
-      <div className="border-t border-[var(--rule)] pt-6 sm:pt-8">
+      <div className="border-t-2 border-[var(--rule-strong)] pt-6 sm:pt-8">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-6">
           <h2
             id="vocabulary-title"
-            className="font-display text-section font-bold text-[var(--ink)]"
+            className="font-display text-section font-bold uppercase tracking-tight text-[var(--ink)]"
           >
             Cues and patterns
           </h2>
@@ -266,7 +266,7 @@ export function VocabularySection() {
               type="button"
               data-testid="share"
               onClick={() => void handleShare()}
-              className="col-span-2 min-h-[44px] border border-[var(--ink)] bg-[var(--ink)] px-3 py-2 text-xs font-bold text-[var(--bg)] cursor-pointer hover:opacity-90 sm:col-span-1"
+              className="col-span-2 min-h-[44px] border border-[var(--rule-strong)] bg-[var(--ink)] px-3 py-2 text-xs font-bold text-[var(--ink-inverse)] cursor-pointer hover:opacity-90 sm:col-span-1"
             >
               Share my vocabulary
             </button>
@@ -274,7 +274,7 @@ export function VocabularySection() {
               type="button"
               data-testid="new-pattern"
               onClick={(event) => openNewPattern(event.currentTarget)}
-              className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface-raised)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer hover:border-[var(--ink)]"
+              className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface-raised)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer hover:border-[var(--rule-strong)] hover:bg-[var(--surface-hover)]"
             >
               New pattern
             </button>
@@ -282,7 +282,7 @@ export function VocabularySection() {
               type="button"
               data-testid="firmware-open"
               onClick={(event) => openFirmware(event.currentTarget)}
-              className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface-raised)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer hover:border-[var(--ink)]"
+              className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface-raised)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer hover:border-[var(--rule-strong)] hover:bg-[var(--surface-hover)]"
             >
               Firmware export
             </button>
@@ -290,7 +290,7 @@ export function VocabularySection() {
               type="button"
               data-testid="export"
               onClick={handleExport}
-              className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer hover:border-[var(--ink)]"
+              className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer hover:border-[var(--rule-strong)] hover:bg-[var(--surface-raised)]"
             >
               Export JSON
             </button>
@@ -298,7 +298,7 @@ export function VocabularySection() {
               type="button"
               data-testid="import-button"
               onClick={() => importRef.current?.click()}
-              className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer hover:border-[var(--ink)]"
+              className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer hover:border-[var(--rule-strong)] hover:bg-[var(--surface-raised)]"
             >
               Import JSON
             </button>
@@ -318,7 +318,7 @@ export function VocabularySection() {
                 resetVocabulary();
                 setStatus(`Reset to ${basePreset.name}.`);
               }}
-              className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink-muted)] cursor-pointer hover:border-[var(--ink)] hover:text-[var(--ink)]"
+              className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink-muted)] cursor-pointer hover:border-[var(--rule-strong)] hover:bg-[var(--surface-raised)] hover:text-[var(--ink)]"
             >
               Reset all
             </button>
@@ -344,10 +344,10 @@ export function VocabularySection() {
                     setStatus(`${preset.name} applied.`);
                     setShareUrl('');
                   }}
-                  className={`min-h-[44px] border px-3 py-2 text-xs font-medium cursor-pointer ${
+                  className={`min-h-[44px] border px-3 py-2 text-xs cursor-pointer ${
                     active
-                      ? 'border-[var(--signal)] bg-[var(--signal-fill)] text-[var(--signal-text)]'
-                      : 'border-[var(--rule)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--ink)]'
+                      ? 'border-[var(--signal)] bg-[var(--signal-fill)] font-bold text-[var(--signal-text)]'
+                      : 'border-[var(--rule)] bg-[var(--surface)] font-medium text-[var(--ink)] hover:border-[var(--rule-strong)] hover:bg-[var(--surface-raised)]'
                   }`}
                 >
                   {preset.name}
