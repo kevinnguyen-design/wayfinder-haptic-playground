@@ -290,7 +290,7 @@ export default function PatternEditor({
       data-testid="pattern-editor"
       aria-labelledby="pattern-editor-title"
       tabIndex={-1}
-      className="pattern-dialog pattern-editor border border-[var(--rule-strong)] bg-[var(--surface)] p-0 text-[var(--ink)]"
+      className="pattern-dialog pattern-editor border-[3px] border-[var(--rule)] bg-[var(--surface)] p-0 text-[var(--ink)]"
       onCancel={(event) => {
         event.preventDefault();
         onClose();
@@ -300,17 +300,17 @@ export default function PatternEditor({
       }}
     >
       <div className="flex max-h-[88dvh] flex-col">
-        <header className="flex items-start justify-between gap-3 border-b border-[var(--rule)] px-4 py-3">
+        <header className="flex items-center justify-between gap-3 border-b-2 border-[var(--rule)] px-5 py-4">
           <div>
             <h2
               id="pattern-editor-title"
-              className="font-display text-[1.375rem] font-bold uppercase leading-none"
+              className="font-display text-[1.375rem] font-extrabold leading-none"
             >
               {title}
             </h2>
             {mode === 'duplicate' && (
               <p className="mt-1 text-xs text-[var(--ink-muted)]">
-                Built-in patterns are read-only. This saves as a copy.
+                Saves as a new copy.
               </p>
             )}
           </div>
@@ -318,33 +318,33 @@ export default function PatternEditor({
             type="button"
             data-testid="editor-close"
             onClick={onClose}
-            className="min-h-[44px] min-w-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-sm font-medium cursor-pointer hover:border-[var(--rule-strong)] hover:bg-[var(--surface-raised)]"
+            className="clay-button min-h-[44px] min-w-[44px] bg-[var(--surface)] px-3.5 py-2 text-sm font-semibold cursor-pointer hover:bg-[var(--surface-raised)]"
           >
             Close
           </button>
         </header>
 
-        <div className="overflow-y-auto px-4 py-4">
+        <div className="overflow-y-auto px-5 py-4">
           <div className="grid gap-3 sm:grid-cols-2">
-            <label className="block text-xs font-medium text-[var(--ink)]">
+            <label className="block text-xs font-semibold text-[var(--ink)]">
               Name
               <input
                 data-testid="editor-name"
                 value={name}
                 maxLength={120}
                 onChange={(event) => setName(event.target.value)}
-                className="mt-1 min-h-[44px] w-full border border-[var(--rule)] bg-[var(--surface-raised)] px-2 py-2 text-sm text-[var(--ink)]"
+                className="clay-inset mt-1 min-h-[44px] w-full px-3 py-2 text-sm text-[var(--ink)]"
               />
             </label>
-            <label className="block text-xs font-medium text-[var(--ink)]">
-              Description (used in captions)
+            <label className="block text-xs font-semibold text-[var(--ink)]">
+              Description
               <input
                 data-testid="editor-description"
                 value={description}
                 maxLength={240}
                 onChange={(event) => setDescription(event.target.value)}
-                placeholder="a short, plain-language description"
-                className="mt-1 min-h-[44px] w-full border border-[var(--rule)] bg-[var(--surface-raised)] px-2 py-2 text-sm text-[var(--ink)]"
+                placeholder="short caption description"
+                className="clay-inset mt-1 min-h-[44px] w-full px-3 py-2 text-sm text-[var(--ink)]"
               />
             </label>
           </div>
@@ -371,7 +371,7 @@ export default function PatternEditor({
                   data-lane
                   data-channel={channel.id}
                   onPointerDown={(event) => addAt(event, channel.id)}
-                  className="relative mb-2 h-16 touch-none border border-[var(--rule)] bg-[var(--surface-raised)]"
+                  className="clay-inset relative mb-2 h-16 touch-none"
                 >
                   <span className="pointer-events-none absolute left-1 top-0.5 font-mono-readout text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
                     {channel.label}
@@ -398,7 +398,7 @@ export default function PatternEditor({
                           onPointerDown={(pointer) => beginDrag(pointer, index, 'move')}
                           onKeyDown={(key) => onBlockKeyDown(key, index)}
                           onClick={() => setSelected(index)}
-                          className={`relative block h-11 min-h-[44px] min-w-[44px] touch-none border-2 text-left cursor-grab ${
+                          className={`relative block h-11 min-h-[44px] min-w-[44px] rounded-[12px] touch-none border-2 text-left cursor-grab ${
                             isSelected
                               ? 'border-[var(--ink)]'
                               : 'border-[var(--ink-muted)]'
@@ -578,13 +578,13 @@ export default function PatternEditor({
           )}
         </div>
 
-        <footer className="flex flex-wrap items-center gap-2 border-t border-[var(--rule)] px-4 py-3">
+        <footer className="flex flex-wrap items-center gap-2 border-t-2 border-[var(--rule)] px-5 py-4">
           <button
             type="button"
             data-testid="editor-play"
             onClick={play}
             disabled={events.length === 0}
-            className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer enabled:hover:border-[var(--rule-strong)] enabled:hover:bg-[var(--surface-raised)] disabled:cursor-not-allowed disabled:opacity-50"
+            className="clay-button min-h-[44px] bg-[var(--surface)] px-3.5 py-2 text-xs font-semibold text-[var(--ink)] cursor-pointer enabled:hover:bg-[var(--surface-raised)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             Play
           </button>
@@ -593,7 +593,7 @@ export default function PatternEditor({
               type="button"
               data-testid="editor-delete"
               onClick={() => setConfirmingDelete(true)}
-              className="min-h-[44px] border border-[var(--signal)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--signal-text)] cursor-pointer hover:bg-[var(--signal-fill)]"
+              className="clay-button min-h-[44px] border-[var(--signal)] bg-[var(--surface)] px-3.5 py-2 text-xs font-semibold text-[var(--signal-text)] cursor-pointer hover:bg-[var(--signal-fill)]"
             >
               Delete
             </button>
@@ -605,9 +605,9 @@ export default function PatternEditor({
             onClick={save}
             disabled={errors.length > 0}
             title={errors[0]?.message ?? 'Save pattern'}
-            className="min-h-[44px] border border-[var(--rule-strong)] bg-[var(--ink)] px-4 py-2 text-xs font-bold text-[var(--ink-inverse)] cursor-pointer enabled:hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            className="clay-button min-h-[44px] border-[var(--accent)] bg-[var(--accent)] px-4 py-2 text-xs font-bold text-[var(--accent-ink)] cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {mode === 'edit' ? 'Save changes' : 'Save pattern'}
+            {mode === 'edit' ? 'Save' : 'Save pattern'}
           </button>
         </footer>
       </div>

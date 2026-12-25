@@ -330,24 +330,24 @@ export function Stage({
       data-testid="stage"
       data-waypoints={waypointCount}
       data-route-mode={routeMode}
-      className="border border-[var(--rule)] bg-[var(--surface)]"
+      className="clay-card overflow-hidden"
     >
       <p className="sr-only" aria-live="polite" data-testid="stage-announcer">
         {announcement}
       </p>
-      <div className="flex items-center justify-between border-b border-[var(--rule)] px-3 py-2 text-xs text-[var(--ink-muted)] font-mono-readout">
-        <span>STAGE // 360×480</span>
+      <div className="flex items-center justify-between border-b-2 border-[var(--rule)] px-4 py-2.5 text-xs font-semibold text-[var(--ink-muted)] font-mono-readout">
+        <span>STAGE</span>
         <span>
           <WalkerReadout />
         </span>
       </div>
-      <div className="p-2 sm:p-3">
+      <div className="p-3 sm:p-4">
         <div
           role="application"
           tabIndex={0}
           onKeyDown={handleStageKeyDown}
           aria-label={`Route stage. Click or tap to place a waypoint. Arrow keys move a pending waypoint; Enter places it. ${waypointCount} of ${ROUTE.maxPoints} placed; at least 2 needed.`}
-          className="relative mx-auto w-full touch-none focus-visible:outline-2 focus-visible:outline-[var(--signal)] focus-visible:outline-offset-2"
+          className="clay-inset relative mx-auto w-full overflow-hidden touch-none focus-visible:outline-[var(--focus-ring-width)] focus-visible:outline-[var(--accent)] focus-visible:outline-offset-[var(--focus-ring-offset)]"
         >
           <svg
             ref={svgRef}
@@ -433,9 +433,10 @@ export function Stage({
                   y={10}
                   width={44}
                   height={16}
+                  rx={6}
                   fill="var(--surface)"
                   stroke="var(--rule)"
-                  strokeWidth="1"
+                  strokeWidth="1.5"
                 />
                 <text
                   x={0}
@@ -467,9 +468,10 @@ export function Stage({
                   y={-28}
                   width={52}
                   height={16}
+                  rx={6}
                   fill="var(--surface)"
                   stroke="var(--rule)"
-                  strokeWidth="1"
+                  strokeWidth="1.5"
                 />
                 <text
                   x={0}
@@ -490,6 +492,7 @@ export function Stage({
                   y={-5}
                   width={10}
                   height={10}
+                  rx={3}
                   fill="none"
                   stroke="var(--ink)"
                   strokeWidth="2"

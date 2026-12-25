@@ -19,24 +19,24 @@ export function BodyDiagram({ channels }: BodyDiagramProps) {
   return (
     <div
       data-testid="body-diagram"
-      className="flex flex-1 flex-col justify-between border border-[var(--rule)] bg-[var(--surface)]"
+      className="clay-card overflow-hidden"
     >
-      <div className="flex items-center justify-between border-b border-[var(--rule)] px-3 py-2 text-xs text-[var(--ink-muted)] font-mono-readout">
-        <span>BODY OUTPUT // 3 CHANNELS</span>
-        <span>FRONT VIEW</span>
+      <div className="flex items-center justify-between border-b-2 border-[var(--rule)] px-4 py-2.5 text-xs font-semibold text-[var(--ink-muted)] font-mono-readout">
+        <span>BODY CHANNELS</span>
+        <span>3 OUTPUTS</span>
       </div>
 
-      <div className="flex flex-1 items-center justify-center px-3 py-4">
+      <div className="flex items-center justify-center px-4 py-3">
         <svg
           viewBox="0 0 220 232"
           role="img"
           aria-label="Wearable haptic channels: left insole, right insole, and armband"
-          className="h-[168px] sm:h-[210px] w-auto"
+          className="h-[156px] w-auto"
         >
-          {/* Minimal geometric figure */}
-          <g fill="none" stroke="var(--rule)" strokeWidth="2" strokeLinecap="round">
+          {/* Soft geometric figure */}
+          <g fill="none" stroke="var(--rule)" strokeWidth="3" strokeLinecap="round">
             <circle cx="110" cy="28" r="14" />
-            <rect x="86" y="48" width="48" height="68" rx="0" />
+            <rect x="86" y="48" width="48" height="68" rx="14" />
             <line x1="86" y1="54" x2="66" y2="108" />
             <line x1="134" y1="54" x2="152" y2="108" />
             <line x1="96" y1="116" x2="88" y2="174" />
@@ -98,7 +98,7 @@ export function BodyDiagram({ channels }: BodyDiagramProps) {
         </svg>
       </div>
 
-      <ul className="divide-y divide-[var(--rule)] border-t border-[var(--rule)]">
+      <ul className="grid grid-cols-1 gap-2 border-t-2 border-[var(--rule)] p-3 sm:grid-cols-3">
         {CHANNELS.map((ch) => {
           const pulse = channels[ch.id];
           return (
@@ -107,17 +107,17 @@ export function BodyDiagram({ channels }: BodyDiagramProps) {
               data-testid={`channel-${ch.id}`}
               data-active={pulse.active ? 'true' : 'false'}
               data-intensity={pulse.intensity.toFixed(2)}
-              className="flex items-center justify-between px-3 py-2 text-xs"
+              className="clay-inset flex items-center justify-between gap-2 px-3 py-2 text-xs"
             >
-              <span className="font-medium text-[var(--ink)]">{ch.label}</span>
+              <span className="font-semibold text-[var(--ink)]">{ch.label}</span>
               <span
-                className={`font-mono-readout px-2 py-0.5 border text-[11px] ${
+                className={`font-mono-readout rounded-full px-2 py-0.5 border text-[11px] ${
                   pulse.active
                     ? 'border-[var(--signal)] bg-[var(--signal-fill)] text-[var(--signal-text)] font-bold'
-                    : 'border-[var(--rule)] bg-transparent text-[var(--ink-muted)]'
+                    : 'border-[var(--rule)] bg-[var(--surface)] text-[var(--ink-muted)]'
                 }`}
               >
-                {pulse.active ? `ACTIVE · I ${pulse.intensity.toFixed(2)}` : 'IDLE'}
+                {pulse.active ? pulse.intensity.toFixed(2) : 'IDLE'}
               </span>
             </li>
           );

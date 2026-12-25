@@ -19,7 +19,7 @@ function LazyFallback({ label }: { label: string }) {
     <div
       role="status"
       data-testid="lazy-loading"
-      className="fixed inset-x-4 bottom-4 z-50 mx-auto w-fit border border-[var(--rule-strong)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)]"
+      className="clay-card fixed inset-x-4 bottom-4 z-50 mx-auto w-fit px-4 py-2 text-xs font-semibold text-[var(--ink)]"
     >
       Loading {label}…
     </div>
@@ -251,30 +251,30 @@ export function VocabularySection() {
       aria-labelledby="vocabulary-title"
       data-testid="vocabulary-section"
       data-vocabulary-id={vocabulary.id}
-      className="mx-auto max-w-[var(--container-max)] px-4 pb-12 pt-2 sm:px-6 sm:pb-16 sm:pt-4"
+      className="mx-auto max-w-[var(--container-max)] px-4 pb-14 pt-2 sm:px-6 sm:pb-16 sm:pt-4"
     >
-      <div className="border-t-2 border-[var(--rule-strong)] pt-6 sm:pt-8">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-6">
+      <div className="clay-card p-4 sm:p-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h2
             id="vocabulary-title"
-            className="font-display text-section font-bold uppercase tracking-tight text-[var(--ink)]"
+            className="font-display text-section font-extrabold tracking-tight text-[var(--ink)]"
           >
-            Cues and patterns
+            Cues
           </h2>
-          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               data-testid="share"
               onClick={() => void handleShare()}
-              className="col-span-2 min-h-[44px] border border-[var(--rule-strong)] bg-[var(--ink)] px-3 py-2 text-xs font-bold text-[var(--ink-inverse)] cursor-pointer hover:opacity-90 sm:col-span-1"
+              className="clay-button min-h-[44px] border-[var(--accent)] bg-[var(--accent)] px-3.5 py-2 text-xs font-bold text-[var(--accent-ink)] cursor-pointer"
             >
-              Share my vocabulary
+              Share
             </button>
             <button
               type="button"
               data-testid="new-pattern"
               onClick={(event) => openNewPattern(event.currentTarget)}
-              className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface-raised)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer hover:border-[var(--rule-strong)] hover:bg-[var(--surface-hover)]"
+              className="clay-button min-h-[44px] bg-[var(--surface-raised)] px-3.5 py-2 text-xs font-semibold text-[var(--ink)] cursor-pointer hover:bg-[var(--surface-hover)]"
             >
               New pattern
             </button>
@@ -282,25 +282,25 @@ export function VocabularySection() {
               type="button"
               data-testid="firmware-open"
               onClick={(event) => openFirmware(event.currentTarget)}
-              className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface-raised)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer hover:border-[var(--rule-strong)] hover:bg-[var(--surface-hover)]"
+              className="clay-button min-h-[44px] bg-[var(--surface-raised)] px-3.5 py-2 text-xs font-semibold text-[var(--ink)] cursor-pointer hover:bg-[var(--surface-hover)]"
             >
-              Firmware export
+              Firmware
             </button>
             <button
               type="button"
               data-testid="export"
               onClick={handleExport}
-              className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer hover:border-[var(--rule-strong)] hover:bg-[var(--surface-raised)]"
+              className="clay-button min-h-[44px] bg-[var(--surface)] px-3 py-2 text-xs font-semibold text-[var(--ink)] cursor-pointer hover:bg-[var(--surface-raised)]"
             >
-              Export JSON
+              Export
             </button>
             <button
               type="button"
               data-testid="import-button"
               onClick={() => importRef.current?.click()}
-              className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer hover:border-[var(--rule-strong)] hover:bg-[var(--surface-raised)]"
+              className="clay-button min-h-[44px] bg-[var(--surface)] px-3 py-2 text-xs font-semibold text-[var(--ink)] cursor-pointer hover:bg-[var(--surface-raised)]"
             >
-              Import JSON
+              Import
             </button>
             <input
               ref={importRef}
@@ -318,51 +318,49 @@ export function VocabularySection() {
                 resetVocabulary();
                 setStatus(`Reset to ${basePreset.name}.`);
               }}
-              className="min-h-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink-muted)] cursor-pointer hover:border-[var(--rule-strong)] hover:bg-[var(--surface-raised)] hover:text-[var(--ink)]"
+              className="clay-button min-h-[44px] bg-[var(--surface)] px-3 py-2 text-xs font-semibold text-[var(--ink-muted)] cursor-pointer hover:bg-[var(--surface-raised)] hover:text-[var(--ink)]"
             >
-              Reset all
+              Reset
             </button>
           </div>
         </div>
 
-        <div className="mt-4 flex flex-col gap-2 sm:mt-5 sm:flex-row sm:items-center sm:gap-3">
-          <span className="font-mono-readout text-[11px] uppercase tracking-[0.12em] text-[var(--ink-muted)] sm:w-12 sm:shrink-0">
+        <div className="mt-4 flex flex-wrap items-center gap-2 border-t-2 border-[var(--rule)] pt-4">
+          <span className="font-mono-readout text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]">
             Preset
           </span>
-          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
-            {PRESETS.map((preset) => {
-              const active = !custom && basePresetId === preset.id;
-              return (
-                <button
-                  key={preset.id}
-                  type="button"
-                  data-testid="preset-button"
-                  data-preset-id={preset.id}
-                  aria-pressed={active}
-                  onClick={() => {
-                    selectPreset(preset.id);
-                    setStatus(`${preset.name} applied.`);
-                    setShareUrl('');
-                  }}
-                  className={`min-h-[44px] border px-3 py-2 text-xs cursor-pointer ${
-                    active
-                      ? 'border-[var(--signal)] bg-[var(--signal-fill)] font-bold text-[var(--signal-text)]'
-                      : 'border-[var(--rule)] bg-[var(--surface)] font-medium text-[var(--ink)] hover:border-[var(--rule-strong)] hover:bg-[var(--surface-raised)]'
-                  }`}
-                >
-                  {preset.name}
-                </button>
-              );
-            })}
-            {custom && (
-              <span
-                data-testid="vocabulary-custom-label"
-                className="col-span-2 inline-flex min-h-[44px] items-center border border-[var(--signal)] bg-[var(--signal-fill)] px-3 py-2 text-xs font-medium text-[var(--signal-text)] sm:col-span-1"
+          {PRESETS.map((preset) => {
+            const active = !custom && basePresetId === preset.id;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                data-testid="preset-button"
+                data-preset-id={preset.id}
+                aria-pressed={active}
+                onClick={() => {
+                  selectPreset(preset.id);
+                  setStatus(`${preset.name} applied.`);
+                  setShareUrl('');
+                }}
+                className={`clay-button min-h-[44px] px-3.5 py-2 text-xs cursor-pointer ${
+                  active
+                    ? 'border-[var(--signal)] bg-[var(--signal-fill)] font-bold text-[var(--signal-text)]'
+                    : 'bg-[var(--surface)] font-semibold text-[var(--ink)] hover:bg-[var(--surface-raised)]'
+                }`}
               >
-                {customLabel(basePreset)}
-              </span>
-            )}
-          </div>
+                {preset.name}
+              </button>
+            );
+          })}
+          {custom && (
+            <span
+              data-testid="vocabulary-custom-label"
+              className="inline-flex min-h-[44px] items-center rounded-[var(--radius-control)] border-2 border-[var(--signal)] bg-[var(--signal-fill)] px-3 py-2 text-xs font-semibold text-[var(--signal-text)]"
+            >
+              {customLabel(basePreset)}
+            </span>
+          )}
         </div>
 
         {(status || shareUrl) && (
@@ -370,7 +368,7 @@ export function VocabularySection() {
             {status && (
               <p
                 data-testid="vocabulary-status"
-                className="text-[13px] leading-snug text-[var(--ink-muted)]"
+                className="text-[13px] font-medium leading-snug text-[var(--ink-muted)]"
               >
                 {status}
               </p>
@@ -382,7 +380,7 @@ export function VocabularySection() {
                 value={shareUrl}
                 aria-label="Share link"
                 onFocus={(event) => event.currentTarget.select()}
-                className="min-h-[44px] w-full border border-[var(--rule)] bg-[var(--surface-raised)] px-2 py-2 font-mono-readout text-xs text-[var(--ink)]"
+                className="clay-inset min-h-[44px] w-full px-3 py-2 font-mono-readout text-xs text-[var(--ink)]"
               />
             )}
           </div>

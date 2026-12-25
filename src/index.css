@@ -23,71 +23,95 @@
 }
 
 @theme {
-  --font-sans: 'Helvetica Neue', Helvetica, Arial, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-sans: ui-rounded, 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', 'Quicksand', system-ui, -apple-system, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --font-display: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
-  --text-display: clamp(2.5rem, 5.2vw, 3.75rem);
-  --text-display--line-height: 0.96;
-  --text-display--letter-spacing: -0.015em;
-  --text-section: clamp(1.625rem, 2.8vw, 2rem);
-  --text-section--line-height: 1.04;
-  --text-section--letter-spacing: -0.01em;
+  --font-display: ui-rounded, 'SF Pro Rounded', 'Barlow Condensed', system-ui, sans-serif;
+  --text-display: clamp(2.125rem, 4.5vw, 3rem);
+  --text-display--line-height: 1.08;
+  --text-display--letter-spacing: -0.02em;
+  --text-section: clamp(1.5rem, 2.5vw, 1.875rem);
+  --text-section--line-height: 1.15;
+  --text-section--letter-spacing: -0.015em;
 }
 
 :root {
   color-scheme: light dark;
 
-  /* Surfaces & Ink (Swiss Minimalism: high-contrast monochrome + single signal accent) */
-  --bg: #f5f5f2;
+  /* Surfaces & Ink (Claymorphism: soft pastel canvas, fluffy cards, warm plum-charcoal ink) */
+  --bg: #f3effa;
   --surface: #ffffff;
-  --surface-raised: #ecece7;
-  --surface-hover: #e4e4de;
-  --ink: #0a0a0a;
-  --ink-muted: #52524c;
+  --surface-raised: #ebe4f7;
+  --surface-hover: #e1d7f4;
+  --ink: #2b2538;
+  --ink-muted: #5d5470;
   --ink-inverse: #ffffff;
-  --rule: #d4d4cc;
-  --rule-strong: #0a0a0a;
-  --grid-line: #e6e6df;
+  --rule: #d9cff0;
+  --rule-strong: #6d28d9;
+  --grid-line: #e9e2f7;
 
-  /* Single Primary Accent (International Orange / Vermillion) */
-  --signal: #ff4500;
-  --signal-text: #a82d00;
-  --signal-fill: rgba(255, 69, 0, 0.1);
-  --signal-ink: #0a0a0a;
-  --secondary: #394856;
-  --backdrop: rgba(10, 10, 10, 0.56);
+  /* Claymorphic Accents (Vivid Violet primary + Tactile Coral signal) */
+  --accent: #6d28d9;
+  --accent-ink: #ffffff;
+  --signal: #ff6b4a;
+  --signal-text: #a3280c;
+  --signal-fill: rgba(255, 107, 74, 0.14);
+  --signal-ink: #1f1412;
+  --secondary: #0ea5e9;
+  --backdrop: rgba(43, 37, 56, 0.42);
 
-  /* Layout, Spacing, Radii, Shadows & Motion */
-  --container-max: 70rem;
-  --space-panel: 1rem;
-  --radius-none: 0px;
+  /* Layout, Radii, Borders, Double Shadows & Spring Motion */
+  --container-max: 44rem;
+  --space-panel: 1.25rem;
+  --radius-card: 24px;
+  --radius-control: 16px;
   --radius-pill: 9999px;
-  --shadow-none: none;
-  --focus-ring-width: 2px;
-  --focus-ring-offset: 2px;
-  --transition-duration: 150ms;
-  --transition-easing: cubic-bezier(0.2, 0, 0, 1);
+  --border-clay: 3px;
+  --shadow-clay:
+    0 10px 22px rgba(43, 37, 56, 0.08),
+    inset 0 -4px 8px rgba(43, 37, 56, 0.07),
+    inset 0 3px 6px rgba(255, 255, 255, 0.9);
+  --shadow-clay-sm:
+    0 4px 10px rgba(43, 37, 56, 0.08),
+    inset 0 -2px 4px rgba(43, 37, 56, 0.08),
+    inset 0 2px 4px rgba(255, 255, 255, 0.85);
+  --shadow-clay-pressed: inset 0 3px 6px rgba(43, 37, 56, 0.16);
+  --focus-ring-width: 3px;
+  --focus-ring-offset: 3px;
+  --transition-duration: 200ms;
+  --transition-easing: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0a0a0a;
-    --surface: #141413;
-    --surface-raised: #1e1e1c;
-    --surface-hover: #282825;
-    --ink: #f5f5f2;
-    --ink-muted: #a8a8a0;
-    --ink-inverse: #0a0a0a;
-    --rule: #2e2e2a;
-    --rule-strong: #f5f5f2;
-    --grid-line: #1f1f1c;
+    --bg: #171421;
+    --surface: #221e30;
+    --surface-raised: #2d2740;
+    --surface-hover: #383150;
+    --ink: #f6f3fc;
+    --ink-muted: #b8b0cc;
+    --ink-inverse: #171421;
+    --rule: #423a5c;
+    --rule-strong: #a78bfa;
+    --grid-line: #322c47;
 
-    --signal: #ff5a1f;
-    --signal-text: #ff8a5c;
-    --signal-fill: rgba(255, 90, 31, 0.18);
-    --signal-ink: #0a0a0a;
-    --secondary: #8ea3b8;
-    --backdrop: rgba(0, 0, 0, 0.72);
+    --accent: #a78bfa;
+    --accent-ink: #171421;
+    --signal: #ff7c5c;
+    --signal-text: #ffa28a;
+    --signal-fill: rgba(255, 124, 92, 0.2);
+    --signal-ink: #171421;
+    --secondary: #38bdf8;
+    --backdrop: rgba(12, 10, 18, 0.68);
+
+    --shadow-clay:
+      0 12px 24px rgba(0, 0, 0, 0.38),
+      inset 0 -4px 8px rgba(0, 0, 0, 0.35),
+      inset 0 2px 6px rgba(255, 255, 255, 0.07);
+    --shadow-clay-sm:
+      0 5px 12px rgba(0, 0, 0, 0.35),
+      inset 0 -2px 4px rgba(0, 0, 0, 0.35),
+      inset 0 2px 4px rgba(255, 255, 255, 0.08);
+    --shadow-clay-pressed: inset 0 3px 6px rgba(0, 0, 0, 0.45);
   }
 }
 
@@ -135,11 +159,39 @@ body {
     background-color var(--transition-duration) var(--transition-easing),
     border-color var(--transition-duration) var(--transition-easing),
     color var(--transition-duration) var(--transition-easing),
+    box-shadow var(--transition-duration) var(--transition-easing),
+    transform var(--transition-duration) var(--transition-easing),
     opacity var(--transition-duration) var(--transition-easing);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  button:not(:disabled):active {
+    transform: scale(0.96);
+    box-shadow: var(--shadow-clay-pressed);
+  }
+}
+
+.clay-card {
+  border: var(--border-clay) solid var(--rule);
+  border-radius: var(--radius-card);
+  background-color: var(--surface);
+  box-shadow: var(--shadow-clay);
+}
+
+.clay-inset {
+  border: 2px solid var(--rule);
+  border-radius: var(--radius-control);
+  background-color: var(--surface-raised);
+}
+
+.clay-button {
+  border: 2.5px solid var(--rule);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-clay-sm);
+}
+
 :where(a:any-link, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: var(--focus-ring-width) solid var(--signal);
+  outline: var(--focus-ring-width) solid var(--accent);
   outline-offset: var(--focus-ring-offset);
 }
 
@@ -148,12 +200,13 @@ body {
   margin: auto;
   width: min(44rem, calc(100vw - 2rem));
   max-width: 44rem;
-  border-radius: var(--radius-none);
-  box-shadow: var(--shadow-none);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-clay);
 }
 
 .pattern-dialog::backdrop {
   background: var(--backdrop);
+  backdrop-filter: blur(4px);
 }
 
 @media (max-width: 639px) {
@@ -230,8 +283,8 @@ body {
 
 .pulse-tape-event {
   position: absolute;
-  min-width: 2px;
-  border-radius: var(--radius-none);
+  min-width: 3px;
+  border-radius: var(--radius-pill);
   background-color: var(--ink-muted);
   opacity: 0.6;
   transform-origin: center;
