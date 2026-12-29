@@ -25,9 +25,9 @@ export function RouteBuilder() {
     routeMode === 'demo'
       ? 'Click the stage to draw your own route.'
       : placed < ROUTE.minPoints
-        ? `Place ${ROUTE.minPoints} waypoints to walk.`
+        ? `Place at least ${ROUTE.minPoints} waypoints to walk.`
         : full
-          ? 'Max 12 waypoints reached.'
+          ? `Maximum ${ROUTE.maxPoints} waypoints reached.`
           : 'Click stage to add waypoints.';
 
   return (

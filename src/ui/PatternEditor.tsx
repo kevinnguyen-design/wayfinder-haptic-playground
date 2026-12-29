@@ -310,7 +310,7 @@ export default function PatternEditor({
             </h2>
             {mode === 'duplicate' && (
               <p className="mt-1 text-xs text-[var(--ink-muted)]">
-                Saves as a new copy.
+                The built-in pattern is read-only. Saves as a new copy.
               </p>
             )}
           </div>
