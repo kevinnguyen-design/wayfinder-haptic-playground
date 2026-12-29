@@ -23,7 +23,7 @@ export function RouteBuilder() {
 
   const hint =
     routeMode === 'demo'
-      ? 'Click the stage to draw your own route.'
+      ? 'Demo loop — click the stage to draw your own route.'
       : placed < ROUTE.minPoints
         ? `Place at least ${ROUTE.minPoints} waypoints to walk.`
         : full
