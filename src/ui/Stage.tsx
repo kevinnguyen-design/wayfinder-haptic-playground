@@ -3,6 +3,7 @@ import { clampStagePoint, ROUTE } from '../core/routeBuilder';
 import type { Point } from '../core/types';
 import { usePlaygroundStore } from '../state/store';
 import {
+  memo,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -12,9 +13,6 @@ import {
 } from 'react';
 
 export interface StageProps {
-  /** Sum of channel sequence numbers; changes whenever any channel fires a new event. */
-  pulseSeq: number;
-  hasActivePulse: boolean;
   routePoints: readonly Point[];
   waypointCount: number;
   routeMode: 'demo' | 'custom';
@@ -120,17 +118,21 @@ function WalkerReadout() {
  * frame forces the whole grid to re-lay-out and repaint; translating a promoted
  * layer does neither, so the animation costs almost nothing on the main thread.
  */
-function WalkerMarker({
-  pulseSeq,
-  hasActivePulse,
-  scale,
-}: {
-  pulseSeq: number;
-  hasActivePulse: boolean;
-  scale: number;
-}) {
+function WalkerMarker({ scale }: { scale: number }) {
   const moverRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLDivElement>(null);
+  const pulseSeq = usePlaygroundStore(
+    (state) =>
+      state.channels['insole-l'].seq +
+      state.channels['insole-r'].seq +
+      state.channels.armband.seq,
+  );
+  const hasActivePulse = usePlaygroundStore(
+    (state) =>
+      state.channels['insole-l'].active ||
+      state.channels['insole-r'].active ||
+      state.channels.armband.active,
+  );
 
   useLayoutEffect(() => {
     const mover = moverRef.current;
@@ -216,9 +218,7 @@ interface StageBox {
 
 const UNMEASURED: StageBox = { scale: 0, left: 0, top: 0, width: 0, height: 0 };
 
-export function Stage({
-  pulseSeq,
-  hasActivePulse,
+export const Stage = memo(function Stage({
   routePoints,
   waypointCount,
   routeMode,
@@ -512,8 +512,6 @@ export function Stage({
               }}
             >
               <WalkerMarker
-                pulseSeq={pulseSeq}
-                hasActivePulse={hasActivePulse}
                 scale={box.scale}
               />
             </div>
@@ -530,4 +528,4 @@ export function Stage({
       </div>
     </div>
   );
-}
+});

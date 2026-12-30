@@ -1,7 +1,11 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { hydrateVocabularyFromEnv, stepRunner, usePlaygroundStore } from '../state/store';
 import { Hero } from './Hero';
-import { VocabularySection } from './VocabularySection';
+
+const VocabularySection = lazy(async () => {
+  const module = await import('./VocabularySection');
+  return { default: module.VocabularySection };
+});
 
 // 30 Hz keeps the walker moving smoothly while halving the store writes and
 // React work that a 60 Hz loop would add to the main thread on a throttled
@@ -11,9 +15,27 @@ const FIXED_DT_MS = 1000 / 30;
 
 export function App() {
   const vocabularyId = usePlaygroundStore((state) => state.vocabulary.id);
+  const [loadVocabulary, setLoadVocabulary] = useState(false);
 
   useEffect(() => {
     void hydrateVocabularyFromEnv();
+  }, []);
+
+  useEffect(() => {
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    let idleId: number | undefined;
+    const load = () => setLoadVocabulary(true);
+
+    if ('requestIdleCallback' in window) {
+      idleId = window.requestIdleCallback(load, { timeout: 1_500 });
+    } else {
+      timeoutId = setTimeout(load, 250);
+    }
+
+    return () => {
+      if (idleId !== undefined) window.cancelIdleCallback(idleId);
+      if (timeoutId !== undefined) clearTimeout(timeoutId);
+    };
   }, []);
 
   useEffect(() => {
@@ -60,7 +82,34 @@ export function App() {
         Skip to vocabulary
       </a>
       <Hero />
-      <VocabularySection />
+      {loadVocabulary ? (
+        <Suspense fallback={<VocabularyLoading />}>
+          <VocabularySection />
+        </Suspense>
+      ) : (
+        <VocabularyLoading />
+      )}
     </main>
+  );
+}
+
+function VocabularyLoading() {
+  return (
+    <section
+      aria-labelledby="vocabulary-title"
+      className="mx-auto max-w-[var(--container-max)] px-4 pb-14 pt-2 sm:px-6 sm:pb-16 sm:pt-4"
+    >
+      <div className="clay-card min-h-48 p-4 sm:p-5">
+        <h2
+          id="vocabulary-title"
+          className="font-display text-section font-extrabold tracking-tight text-[var(--ink)]"
+        >
+          Cues
+        </h2>
+        <p role="status" className="mt-4 text-sm text-[var(--ink-muted)]">
+          Loading cue controls…
+        </p>
+      </div>
+    </section>
   );
 }

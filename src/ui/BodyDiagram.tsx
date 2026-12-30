@@ -1,10 +1,7 @@
-import type { VisualChannelState } from '../adapters/visual';
+import { memo } from 'react';
 import { CHANNELS } from '../core/channels';
 import type { ChannelId } from '../core/types';
-
-export interface BodyDiagramProps {
-  channels: VisualChannelState;
-}
+import { usePlaygroundStore } from '../state/store';
 
 const NODE_COORDS: Record<
   ChannelId,
@@ -15,7 +12,9 @@ const NODE_COORDS: Record<
   'insole-r': { cx: 132, cy: 196, rx: 13, ry: 20, tag: 'R' },
 };
 
-export function BodyDiagram({ channels }: BodyDiagramProps) {
+export const BodyDiagram = memo(function BodyDiagram() {
+  const channels = usePlaygroundStore((state) => state.channels);
+
   return (
     <div
       data-testid="body-diagram"
@@ -125,4 +124,4 @@ export function BodyDiagram({ channels }: BodyDiagramProps) {
       </ul>
     </div>
   );
-}
+});
