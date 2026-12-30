@@ -108,6 +108,11 @@ export default function PatternPicker({
                         {formatPatternReadout(pattern)}
                       </span>
                     </span>
+                    {pattern.description && (
+                      <span className="mt-1 block break-words text-xs leading-snug text-[var(--ink-muted)]">
+                        {pattern.description}
+                      </span>
+                    )}
                     <PulseTape
                       key={previewing ? `preview-${preview?.seq ?? 0}` : 'idle'}
                       pattern={pattern}
