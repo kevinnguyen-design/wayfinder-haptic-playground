@@ -1,5 +1,5 @@
 import { CUE_IDS, type CueId, type Vocabulary } from '../core/types';
-import { CUE_LABELS, CUE_MEANINGS, formatPatternReadout } from '../core/cues';
+import { CUE_LABELS, formatPatternReadout } from '../core/cues';
 import { usePlaygroundStore, type LastPlayed } from '../state/store';
 import type { AmbiguityMap } from '../state/vocabulary';
 import { PulseTape } from './PulseTape';
@@ -28,7 +28,7 @@ export function VocabularyList({
     <ul
       data-testid="vocabulary-list"
       data-last-played={lastPlayed?.cue ?? ''}
-      className="border border-[var(--rule)] bg-[var(--surface)]"
+      className="flex flex-col gap-3"
     >
       {CUE_IDS.map((cue) => {
         const patternId = vocabulary.assignments[cue];
@@ -44,37 +44,74 @@ export function VocabularyList({
             data-cue={cue}
             data-pattern-id={pattern.id}
             data-last-played={wasPlayed ? 'true' : undefined}
-            className="grid gap-3 border-b border-[var(--rule)] px-3 py-4 last:border-b-0 sm:grid-cols-[10.5rem_minmax(0,1fr)_auto] sm:items-center sm:gap-5 sm:px-4"
+            className="clay-card flex flex-col gap-3 p-4"
           >
-            <div className="min-w-0">
-              <p className="flex flex-wrap items-baseline gap-x-2">
-                <span className="font-mono-readout text-[11px] uppercase tracking-[0.1em] text-[var(--ink-muted)]">
-                  {cue}
-                </span>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="flex items-center gap-2">
                 <span className="text-base font-bold leading-tight text-[var(--ink)]">
                   {CUE_LABELS[cue]}
                 </span>
+                <span className="rounded-full border-2 border-[var(--rule)] bg-[var(--surface-raised)] px-2 py-0.5 font-mono-readout text-[11px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+                  {cue}
+                </span>
               </p>
-              <p className="mt-0.5 text-[13px] leading-snug text-[var(--ink-muted)]">
-                {CUE_MEANINGS[cue]}
-              </p>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  data-testid="cue-play"
+                  onClick={() => playCue(cue)}
+                  aria-label={`Play ${pattern.name} for ${CUE_LABELS[cue]}`}
+                  className="clay-button min-h-[44px] min-w-[44px] border-[var(--accent)] bg-[var(--accent)] px-3.5 py-2 text-xs font-bold text-[var(--accent-ink)] cursor-pointer"
+                >
+                  Play
+                </button>
+                <button
+                  type="button"
+                  data-testid="cue-change"
+                  onClick={(event) => onOpenPicker(cue, event.currentTarget)}
+                  aria-label={`Change pattern for ${CUE_LABELS[cue]}`}
+                  className="clay-button min-h-[44px] min-w-[44px] bg-[var(--surface-raised)] px-3 py-2 text-xs font-semibold text-[var(--ink)] cursor-pointer hover:bg-[var(--surface-hover)]"
+                >
+                  Change
+                </button>
+                <button
+                  type="button"
+                  data-testid="cue-edit"
+                  onClick={(event) => onEditPattern(cue, event.currentTarget)}
+                  aria-label={`${pattern.builtin ? 'Copy & edit' : 'Edit'} ${pattern.name}${
+                    pattern.builtin ? ' (duplicates the built-in pattern)' : ''
+                  }`}
+                  className="clay-button min-h-[44px] min-w-[44px] bg-[var(--surface)] px-3 py-2 text-xs font-semibold text-[var(--ink)] cursor-pointer hover:bg-[var(--surface-raised)]"
+                >
+                  {pattern.builtin ? 'Copy & edit' : 'Edit'}
+                </button>
+                <button
+                  type="button"
+                  data-testid="cue-reset"
+                  onClick={() => resetCue(cue)}
+                  aria-label={`Reset ${CUE_LABELS[cue]} to ${basePresetName}`}
+                  className="clay-button min-h-[44px] min-w-[44px] bg-[var(--surface)] px-3 py-2 text-xs font-semibold text-[var(--ink-muted)] cursor-pointer hover:bg-[var(--surface-raised)] hover:text-[var(--ink)]"
+                >
+                  Reset
+                </button>
+              </div>
             </div>
 
             <div className="min-w-0">
-              <p className="break-words text-[15px] font-semibold leading-snug text-[var(--ink)]">
-                {pattern.name}
-              </p>
-              <p className="mt-0.5 break-words text-[13px] leading-snug text-[var(--ink-muted)]">
-                {pattern.description}
-              </p>
-              <p className="mt-1.5 font-mono-readout text-xs text-[var(--ink-muted)]">
-                {formatPatternReadout(pattern)}
-              </p>
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <p className="break-words text-sm font-semibold leading-snug text-[var(--ink)]">
+                  {pattern.name}
+                </p>
+                <p className="font-mono-readout text-xs text-[var(--ink-muted)]">
+                  {formatPatternReadout(pattern)}
+                </p>
+              </div>
               <PulseTape
                 key={wasPlayed ? `played-${lastPlayed?.seq ?? 0}` : 'idle'}
                 pattern={pattern}
                 active={wasPlayed}
-                className="mt-2 max-w-[22rem]"
+                className="mt-2"
               />
               {warnings.length > 0 && (
                 <div className="mt-2.5 space-y-1">
@@ -82,54 +119,13 @@ export function VocabularyList({
                     <p
                       key={other}
                       data-testid="cue-warning"
-                      className="border border-[var(--signal)] bg-[var(--signal-fill)] px-2 py-1 text-xs font-medium leading-snug text-[var(--signal-text)]"
+                      className="rounded-[var(--radius-control)] border-2 border-[var(--signal)] bg-[var(--signal-fill)] px-3 py-1.5 text-xs font-semibold leading-snug text-[var(--signal-text)]"
                     >
-                      Hard to tell apart from {CUE_LABELS[other]}
+                      Similar to {CUE_LABELS[other]}
                     </p>
                   ))}
                 </div>
               )}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-              <button
-                type="button"
-                data-testid="cue-play"
-                onClick={() => playCue(cue)}
-                aria-label={`Play ${pattern.name} for ${CUE_LABELS[cue]}`}
-                className="min-h-[44px] min-w-[44px] border border-[var(--ink)] bg-[var(--ink)] px-3 py-2 text-xs font-bold text-[var(--bg)] cursor-pointer hover:opacity-90"
-              >
-                Play
-              </button>
-              <button
-                type="button"
-                data-testid="cue-change"
-                onClick={(event) => onOpenPicker(cue, event.currentTarget)}
-                aria-label={`Change pattern for ${CUE_LABELS[cue]}`}
-                className="min-h-[44px] min-w-[44px] border border-[var(--rule)] bg-[var(--surface-raised)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer hover:border-[var(--ink)]"
-              >
-                Change
-              </button>
-              <button
-                type="button"
-                data-testid="cue-edit"
-                onClick={(event) => onEditPattern(cue, event.currentTarget)}
-                aria-label={`${pattern.builtin ? 'Copy & edit' : 'Edit'} ${pattern.name}${
-                  pattern.builtin ? ' (duplicates the built-in pattern)' : ''
-                }`}
-                className="min-h-[44px] min-w-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer hover:border-[var(--ink)]"
-              >
-                {pattern.builtin ? 'Copy & edit' : 'Edit'}
-              </button>
-              <button
-                type="button"
-                data-testid="cue-reset"
-                onClick={() => resetCue(cue)}
-                aria-label={`Reset ${CUE_LABELS[cue]} to ${basePresetName}`}
-                className="min-h-[44px] min-w-[44px] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink-muted)] cursor-pointer hover:border-[var(--ink)] hover:text-[var(--ink)]"
-              >
-                Reset
-              </button>
             </div>
           </li>
         );

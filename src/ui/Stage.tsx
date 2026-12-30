@@ -3,6 +3,7 @@ import { clampStagePoint, ROUTE } from '../core/routeBuilder';
 import type { Point } from '../core/types';
 import { usePlaygroundStore } from '../state/store';
 import {
+  memo,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -12,9 +13,6 @@ import {
 } from 'react';
 
 export interface StageProps {
-  /** Sum of channel sequence numbers; changes whenever any channel fires a new event. */
-  pulseSeq: number;
-  hasActivePulse: boolean;
   routePoints: readonly Point[];
   waypointCount: number;
   routeMode: 'demo' | 'custom';
@@ -120,17 +118,21 @@ function WalkerReadout() {
  * frame forces the whole grid to re-lay-out and repaint; translating a promoted
  * layer does neither, so the animation costs almost nothing on the main thread.
  */
-function WalkerMarker({
-  pulseSeq,
-  hasActivePulse,
-  scale,
-}: {
-  pulseSeq: number;
-  hasActivePulse: boolean;
-  scale: number;
-}) {
+function WalkerMarker({ scale }: { scale: number }) {
   const moverRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLDivElement>(null);
+  const pulseSeq = usePlaygroundStore(
+    (state) =>
+      state.channels['insole-l'].seq +
+      state.channels['insole-r'].seq +
+      state.channels.armband.seq,
+  );
+  const hasActivePulse = usePlaygroundStore(
+    (state) =>
+      state.channels['insole-l'].active ||
+      state.channels['insole-r'].active ||
+      state.channels.armband.active,
+  );
 
   useLayoutEffect(() => {
     const mover = moverRef.current;
@@ -216,9 +218,7 @@ interface StageBox {
 
 const UNMEASURED: StageBox = { scale: 0, left: 0, top: 0, width: 0, height: 0 };
 
-export function Stage({
-  pulseSeq,
-  hasActivePulse,
+export const Stage = memo(function Stage({
   routePoints,
   waypointCount,
   routeMode,
@@ -330,24 +330,24 @@ export function Stage({
       data-testid="stage"
       data-waypoints={waypointCount}
       data-route-mode={routeMode}
-      className="border border-[var(--rule)] bg-[var(--surface)]"
+      className="clay-card overflow-hidden"
     >
       <p className="sr-only" aria-live="polite" data-testid="stage-announcer">
         {announcement}
       </p>
-      <div className="flex items-center justify-between border-b border-[var(--rule)] px-3 py-2 text-xs text-[var(--ink-muted)] font-mono-readout">
-        <span>STAGE // 360×480</span>
+      <div className="flex items-center justify-between border-b-2 border-[var(--rule)] px-4 py-2.5 text-xs font-semibold text-[var(--ink-muted)] font-mono-readout">
+        <span>STAGE</span>
         <span>
           <WalkerReadout />
         </span>
       </div>
-      <div className="p-2 sm:p-3">
+      <div className="p-3 sm:p-4">
         <div
           role="application"
           tabIndex={0}
           onKeyDown={handleStageKeyDown}
           aria-label={`Route stage. Click or tap to place a waypoint. Arrow keys move a pending waypoint; Enter places it. ${waypointCount} of ${ROUTE.maxPoints} placed; at least 2 needed.`}
-          className="relative mx-auto w-full touch-none"
+          className="clay-inset relative mx-auto w-full overflow-hidden touch-none focus-visible:outline-[var(--focus-ring-width)] focus-visible:outline-[var(--accent)] focus-visible:outline-offset-[var(--focus-ring-offset)]"
         >
           <svg
             ref={svgRef}
@@ -433,9 +433,10 @@ export function Stage({
                   y={10}
                   width={44}
                   height={16}
+                  rx={6}
                   fill="var(--surface)"
                   stroke="var(--rule)"
-                  strokeWidth="1"
+                  strokeWidth="1.5"
                 />
                 <text
                   x={0}
@@ -467,9 +468,10 @@ export function Stage({
                   y={-28}
                   width={52}
                   height={16}
+                  rx={6}
                   fill="var(--surface)"
                   stroke="var(--rule)"
-                  strokeWidth="1"
+                  strokeWidth="1.5"
                 />
                 <text
                   x={0}
@@ -490,6 +492,7 @@ export function Stage({
                   y={-5}
                   width={10}
                   height={10}
+                  rx={3}
                   fill="none"
                   stroke="var(--ink)"
                   strokeWidth="2"
@@ -509,8 +512,6 @@ export function Stage({
               }}
             >
               <WalkerMarker
-                pulseSeq={pulseSeq}
-                hasActivePulse={hasActivePulse}
                 scale={box.scale}
               />
             </div>
@@ -527,4 +528,4 @@ export function Stage({
       </div>
     </div>
   );
-}
+});
