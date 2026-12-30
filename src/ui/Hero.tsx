@@ -13,7 +13,6 @@ export function Hero() {
     s.lastPlayed?.cue === s.activeCue ? s.lastPlayed.seq : 0,
   );
   const cueCount = usePlaygroundStore((s) => s.cueCount);
-  const channels = usePlaygroundStore((s) => s.channels);
   const muted = usePlaygroundStore((s) => s.muted);
   const running = usePlaygroundStore((s) => s.running);
   const routePoints = usePlaygroundStore((s) => s.routePoints);
@@ -21,10 +20,6 @@ export function Hero() {
   const addWaypoint = usePlaygroundStore((s) => s.addWaypoint);
   const toggleSound = usePlaygroundStore((s) => s.toggleSound);
   const toggleRunning = usePlaygroundStore((s) => s.toggleRunning);
-
-  const hasActivePulse =
-    channels['insole-l'].active || channels['insole-r'].active || channels.armband.active;
-  const pulseSeq = Object.values(channels).reduce((total, channel) => total + channel.seq, 0);
 
   return (
     <section
@@ -97,8 +92,6 @@ export function Hero() {
         </div>
 
         <Stage
-          pulseSeq={pulseSeq}
-          hasActivePulse={hasActivePulse}
           routePoints={routePoints}
           waypointCount={routeMode === 'custom' ? routePoints.length : 0}
           routeMode={routeMode}
@@ -133,7 +126,7 @@ export function Hero() {
           />
         </div>
 
-        <BodyDiagram channels={channels} />
+        <BodyDiagram />
 
         <RouteBuilder />
       </div>

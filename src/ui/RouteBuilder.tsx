@@ -1,9 +1,10 @@
+import { memo } from 'react';
 import { ROUTE } from '../core/routeBuilder';
 import { usePlaygroundStore } from '../state/store';
 
 const SPEEDS = [0.5, 1, 2] as const;
 
-export function RouteBuilder() {
+export const RouteBuilder = memo(function RouteBuilder() {
   const routeMode = usePlaygroundStore((state) => state.routeMode);
   const routePoints = usePlaygroundStore((state) => state.routePoints);
   const speed = usePlaygroundStore((state) => state.speed);
@@ -134,4 +135,4 @@ export function RouteBuilder() {
       </div>
     </section>
   );
-}
+});
